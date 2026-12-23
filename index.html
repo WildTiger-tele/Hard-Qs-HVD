@@ -1,0 +1,3223 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="vitals">
+  <title>Quiz Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('mcq_theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --page-gradient: linear-gradient(160deg, #ffffff 0%, #314489 100%);
+
+      /* Page and surfaces (Vitals) */
+      --background: #ffffff;
+      --surface-container-low: #f3f5fb;
+      --surface-container: #e6eaf6;
+      --surface-container-high: #d6ddf0;
+      --surface-muted: #e9ecf5;
+
+      /* Text */
+      --on-surface: #1a2033;
+      --on-surface-variant: #4a5270;
+
+      /* Rules */
+      --outline: #8089a8;
+      --outline-variant: #d9deee;
+
+      /* Accents */
+      --primary: #314489;
+      --primary-hover: #263670;
+      --on-primary: #ffffff;
+      --primary-container: #e6eaf6;
+      --on-primary-container: #1f2c5e;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --tertiary-container: #e6f4ec;
+      --error: #b3261e;
+      --error-container: #fceae9;
+      --on-error: #ffffff;
+
+      /* Semantic & Data */
+      --positive: #2e7d4f;
+      --warning: #b86e00;
+      --warning-container: #fef5e6;
+      --data-1: #314489;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+      --focus: #314489;
+
+      /* Fonts */
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Figtree', sans-serif;
+
+      /* Type scale (Tool / Dashboard) */
+      --display-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      --headline-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.4375rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px rgb(27 43 51 / 0.05), 0 6px 16px rgb(27 43 51 / 0.05);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page-gradient: linear-gradient(160deg, #000000 0%, #7D0000 100%);
+      --background: #150a0a;
+      --surface-container-low: #1d1010;
+      --surface-container: #281515;
+      --surface-container-high: #341b1b;
+      --surface-muted: #241414;
+      --on-surface: #f3e9e9;
+      --on-surface-variant: #cdb8b8;
+      --outline: #8e6e6e;
+      --outline-variant: #4a2a2a;
+      --primary: #c93030;
+      --primary-hover: #a82525;
+      --on-primary: #ffffff;
+      --primary-container: #3d1212;
+      --on-primary-container: #ffc9c4;
+      --secondary: #7fd6a0;
+      --tertiary: #2f8f58;
+      --tertiary-container: #12301f;
+      --error: #ff6b61;
+      --error-container: #3d1514;
+      --positive: #5fc88a;
+      --warning: #e0a040;
+      --warning-container: #3a2a0e;
+      --data-1: #ff8a80;
+      --data-context: #6a4a4a;
+      --focus: #ff8a80;
+      --card-lift: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px rgb(0 0 0 / 0.4);
+    }
+
+    html { min-height: 100%; background: var(--page-gradient) no-repeat; background-attachment: fixed; }
+    body { background: transparent !important; min-height: 100vh; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Top Moodle-style Header */
+    .moodle-topbar {
+      background: var(--background);
+      border-top: var(--top-bar);
+      border-bottom: var(--card-border);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .breadcrumb-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .quiz-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      letter-spacing: -0.015em;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .mode-pill[data-mode="practice"] {
+      background: var(--tertiary-container);
+      color: var(--secondary);
+    }
+    .mode-pill[data-mode="mistake"] {
+      background: var(--warning-container);
+      color: var(--on-surface);
+    }
+    .timer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded);
+      background: var(--background);
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.0625rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .timer-box[data-urgent="true"] {
+      border-left-color: var(--error);
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Timer when placed in the quiz navigation sidebar */
+    .timer-box-sidebar {
+      width: 100%;
+      justify-content: center;
+      margin-bottom: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 1.375rem;
+      letter-spacing: 0.02em;
+      box-shadow: var(--card-lift);
+    }
+    .timer-box-sidebar i {
+      width: 22px !important;
+      height: 22px !important;
+    }
+
+    /* Main Container */
+    .page-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+    }
+    .page-shell * { min-width: 0; }
+    .hidden { display: none !important; }
+
+    /* Cards & Status Bars */
+    .panel {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+    }
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .status-card[data-status="ok"] { border-left-color: var(--tertiary); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+    .status-card[data-status="warn"] { border-left-color: var(--warning); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 1px solid transparent;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-container-low); }
+    .btn-subtle {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-subtle:hover:not(:disabled) { background: var(--surface-container); }
+    .btn-success {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .btn-success:hover:not(:disabled) { background: var(--secondary); }
+    .btn-danger-outline {
+      background: var(--background);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger-outline:hover:not(:disabled) { background: var(--error-container); }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+
+    /* Start / Config View */
+    .config-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .section-heading {
+      margin: 0 0 var(--space-xs) 0;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.015em;
+      color: var(--on-surface);
+    }
+    .lede {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: 0.96875rem;
+    }
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .chapter-tile {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--background);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      min-height: 44px;
+    }
+    .chapter-tile:hover { background: var(--surface-container-low); }
+    .chapter-tile.selected {
+      background: var(--surface-container-low);
+      border-color: var(--primary);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+    .chapter-tile input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chapter-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      display: block;
+    }
+    .chapter-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .num-input, .select-input {
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 1rem;
+      font-weight: 700;
+      min-height: 44px;
+    }
+    .select-input { padding-right: 2rem; font-weight: 600; }
+    .slider-input {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 24px;
+    }
+    .mode-option {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      background: var(--background);
+    }
+    .mode-option.selected {
+      border-color: var(--primary);
+      background: var(--surface-container-low);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+    .mode-option input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Moodle Quiz Workspace (2-column: Questions + Nav Sidebar) */
+    .moodle-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .questions-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Moodle Question Card */
+    .moodle-q-card {
+      display: grid;
+      grid-template-columns: 185px minmax(0, 1fr);
+      gap: var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      box-shadow: var(--card-lift);
+    }
+    .q-info-block {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-self: start;
+    }
+    .q-number-heading {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.0625rem;
+      color: var(--on-surface);
+    }
+    .q-number-heading span {
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+    .q-meta-line {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      line-height: 1.35;
+    }
+    .q-meta-status {
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .q-meta-status[data-state="answered"] { color: var(--on-primary-container); }
+    .q-meta-status[data-state="correct"] { color: var(--secondary); }
+    .q-meta-status[data-state="incorrect"] { color: var(--error); }
+
+    .flag-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      min-height: 36px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .flag-btn:hover { background: var(--surface-container); }
+    .flag-btn[aria-pressed="true"] {
+      background: var(--error-container);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .q-content-block {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .q-chapter-tag {
+      align-self: flex-start;
+      padding: 2px 10px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+    .q-stem {
+      margin: 0;
+      font-size: 1.03125rem;
+      line-height: 1.62;
+      color: var(--on-surface);
+      max-width: 72ch;
+    }
+    .q-prompt-hint {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .option-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: 10px 14px;
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--on-surface);
+      font-size: 0.96875rem;
+      line-height: 1.5;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .option-row:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--primary);
+    }
+    .option-row:disabled { cursor: default; }
+    .option-row.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+    .option-row.is-correct {
+      background: var(--tertiary-container);
+      border-color: var(--tertiary);
+      box-shadow: inset 4px 0 0 var(--tertiary);
+    }
+    .option-row.is-wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+      box-shadow: inset 4px 0 0 var(--error);
+    }
+    .option-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--outline);
+      margin-top: 3px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--background);
+    }
+    .option-row.is-selected .option-radio {
+      border-color: var(--primary);
+    }
+    .option-row.is-selected .option-radio::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+    .option-row.is-correct .option-radio {
+      border-color: var(--tertiary);
+    }
+    .option-row.is-correct .option-radio::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--tertiary);
+    }
+    .option-row.is-wrong .option-radio {
+      border-color: var(--error);
+    }
+    .option-row.is-wrong .option-radio::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--error);
+    }
+    .option-letter {
+      font-family: var(--font-label);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      min-width: 1.35rem;
+    }
+    .option-text { flex: 1; }
+    .option-status-icon {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .clear-choice-btn {
+      align-self: flex-start;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    /* Moodle Outcome / Explanation Box */
+    .outcome-box {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      background: var(--background);
+      font-size: 0.9375rem;
+    }
+    .outcome-box[data-result="correct"] {
+      border-left-color: var(--tertiary);
+      background: var(--tertiary-container);
+    }
+    .outcome-box[data-result="incorrect"] {
+      border-left-color: var(--error);
+      background: var(--error-container);
+    }
+    .outcome-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      margin: 0 0 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .outcome-box[data-result="correct"] .outcome-title { color: var(--secondary); }
+    .outcome-box[data-result="incorrect"] .outcome-title { color: var(--error); }
+
+    .section-block { margin-top: var(--space-md); }
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: var(--space-sm); margin: var(--space-md) 0 var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--primary-container); color: var(--on-primary-container);
+      border-radius: var(--rounded);
+    }
+    .section-head-title { font-family: var(--font-headline); font-size: 1.05rem; }
+
+    /* Media (images / gifs / looping muted videos) */
+    .media-frame { display: flex; justify-content: center; margin-top: var(--space-md); }
+    .media-frame[hidden] { display: none; }
+    .media-frame img, .media-frame video {
+      display: block;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      max-height: min(60vh, 480px);
+      object-fit: contain;
+      border-radius: var(--rounded);
+    }
+
+    /* Moodle Quiz Navigation Sidebar */
+    .quiz-nav-sidebar {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      box-shadow: var(--card-lift);
+      position: sticky;
+      top: var(--space-md);
+    }
+    .nav-sidebar-title {
+      margin: 0 0 var(--space-sm) 0;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--on-surface);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-md);
+    }
+    .nav-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid var(--outline);
+      display: inline-block;
+      position: relative;
+      overflow: hidden;
+    }
+    .legend-swatch.saved {
+      background: linear-gradient(to bottom, var(--background) 50%, var(--surface-container-high) 50%);
+    }
+    .legend-swatch.flagged::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 8px 8px 0;
+      border-color: transparent var(--error) transparent transparent;
+    }
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .qn-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      height: 40px;
+      padding-top: 3px;
+      border-radius: 4px;
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .qn-tile:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .qn-tile.is-current {
+      border: 2px solid var(--on-surface);
+      box-shadow: 0 0 0 2px var(--primary-container);
+    }
+    .qn-tile.is-saved {
+      background: linear-gradient(to bottom, var(--background) 52%, var(--surface-container-high) 52%);
+    }
+    .qn-tile.is-correct {
+      background: linear-gradient(to bottom, var(--background) 52%, var(--tertiary-container) 52%);
+      border-color: var(--tertiary);
+      color: var(--secondary);
+    }
+    .qn-tile.is-incorrect {
+      background: linear-gradient(to bottom, var(--background) 52%, var(--error-container) 52%);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .qn-tile.is-flagged::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 11px 11px 0;
+      border-color: transparent var(--error) transparent transparent;
+    }
+    .qn-tile-status {
+      font-size: 0.65rem;
+      line-height: 1;
+      margin-top: auto;
+      padding-bottom: 3px;
+    }
+    .nav-sidebar-footer {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .nav-stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Turn Bar */
+    .turn-nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    /* Moodle Summary Table */
+    .moodle-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    .moodle-table th, .moodle-table td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .moodle-table th {
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+    .moodle-table tr:hover td {
+      background: var(--surface-container-low);
+    }
+    .summary-q-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    /* Results KPI Grid */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.75rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin-top: 2px;
+      display: block;
+    }
+    .chapter-breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      overflow: hidden;
+      margin-top: var(--space-xs);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .progress-fill.good { background: var(--tertiary); }
+    .progress-fill.warn { background: var(--warning); }
+    .progress-fill.poor { background: var(--error); }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .filter-pill {
+      min-height: 40px;
+      padding: 6px 14px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .inline-notice {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left: var(--status-bar-width) solid var(--primary);
+      font-size: 0.9375rem;
+    }
+    .inline-notice.warn {
+      background: var(--warning-container);
+      color: var(--on-surface);
+      border-left-color: var(--warning);
+    }
+
+    @media (max-width: 960px) {
+      .config-grid,
+      .moodle-workspace {
+        grid-template-columns: 1fr;
+      }
+      .quiz-nav-sidebar {
+        position: static;
+        order: -1;
+      }
+      .nav-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        max-height: 200px;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-shell { padding: var(--space-md); }
+      .moodle-q-card { grid-template-columns: 1fr; }
+      .nav-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .topbar-inner { flex-direction: column; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="basmalaBar" style="text-align:center; padding:var(--space-md) var(--space-md) 0; font-family:'Amiri','Noto Naskh Arabic',serif; font-size:clamp(1.6rem, 1.2rem + 2vw, 2.4rem); line-height:1.5; color:var(--on-surface);" dir="rtl"></div>
+
+  <div id="dataWarnings" class="hidden" style="margin:var(--space-md) auto 0; width:calc(100% - 2 * var(--space-md)); max-width:960px; padding:var(--space-md); border:1px solid var(--error); border-left-width:4px; border-radius:var(--rounded); background:var(--error-container); color:var(--on-surface);"></div>
+
+  <!-- Top Header -->
+  <header class="moodle-topbar">
+    <div class="topbar-inner">
+      <div class="brand-block">
+        <div id="headerBreadcrumb" class="breadcrumb-row">
+          <span>Clinical Medicine</span>
+          <span aria-hidden="true">/</span>
+          <span id="breadcrumbTopic">Question Bank</span>
+        </div>
+        <h1 id="mainQuizTitle" class="quiz-title" dir="auto"></h1>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+        <div id="headerActiveControls" class="topbar-controls hidden">
+          <span id="headerModePill" class="mode-pill" data-mode="exam">Exam Mode</span>
+          <button id="headerFinishBtn" type="button" onclick="openAttemptSummary()" class="btn btn-primary btn-sm">
+            Finish attempt…
+          </button>
+        </div>
+        <button id="themeToggle" type="button" onclick="toggleTheme()" class="btn btn-secondary btn-sm" aria-label="Switch between light and dark theme">Dark theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+
+    <!-- Resume Saved Session Banner -->
+    <div id="resumeBanner" class="status-card hidden" data-status="warn" style="margin-bottom: var(--space-lg); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap: var(--space-md);">
+      <div>
+        <strong style="font-family: var(--font-headline); display:block;">Saved Attempt Available</strong>
+        <span id="resumeBannerText" style="color: var(--on-surface-variant); font-size:0.9375rem;">You have an unfinished quiz attempt saved.</span>
+      </div>
+      <div style="display:flex; gap: var(--space-sm); flex-wrap:wrap;">
+        <button type="button" onclick="resumeSavedAttempt()" class="btn btn-primary btn-sm">Resume Attempt</button>
+        <button type="button" onclick="discardSavedAttempt()" class="btn btn-subtle btn-sm">Discard</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: START & CONFIGURATION MENU -->
+    <section id="viewConfig" class="config-grid">
+      <div class="panel">
+        <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:var(--space-md); padding-bottom:var(--space-md); border-bottom:1px solid var(--outline-variant);">
+          <div>
+            <h2 class="section-heading">Select Chapters</h2>
+            <p class="lede">Choose one or more clinical chapters from your question bank, or practise all chapters together.</p>
+          </div>
+          <div class="status-card" style="padding: var(--space-sm) var(--space-md);">
+            <span class="kpi-label">Selected Pool</span>
+            <strong id="selectedPoolCount" style="font-family:var(--font-headline); font-weight:800; font-size:1.375rem; color:var(--primary);">235 MCQs</strong>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); margin-top:var(--space-md);">
+          <button type="button" onclick="selectAllChapters(true)" class="btn btn-secondary btn-sm">Select All Chapters</button>
+          <button type="button" onclick="selectAllChapters(false)" class="btn btn-subtle btn-sm">Clear Selection</button>
+        </div>
+
+        <div id="chapterGrid"></div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:var(--space-lg); min-width:0;">
+      <div class="panel" style="display:flex; flex-direction:column; gap:var(--space-lg);">
+        <div>
+          <h2 class="section-heading">Attempt Settings</h2>
+          <p class="lede">Configure question count, pagination, and examination mode.</p>
+        </div>
+
+        <div class="field-group">
+          <label for="questionCountInput" class="field-label">Number of Questions (<span id="perQuestionLabel">50 sec per question</span>)</label>
+          <div style="display:flex; align-items:center; gap:var(--space-md);">
+            <input id="questionCountInput" type="number" min="1" max="235" value="30" class="num-input" style="width:100px;" oninput="syncCountFromNumber(this.value)">
+            <span style="color:var(--on-surface-variant); font-size:0.9375rem;">of <strong id="maxPoolLabel">235</strong> available ·  <strong id="timeAllocLabel">30:00</strong></span>
+          </div>
+          <input id="questionCountSlider" type="range" min="1" max="235" value="30" class="slider-input" oninput="syncCountFromSlider(this.value)">
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;">
+            <button type="button" onclick="setPresetCount(10)" class="btn btn-subtle btn-sm">10 Qs</button>
+            <button type="button" onclick="setPresetCount(20)" class="btn btn-subtle btn-sm">20 Qs</button>
+            <button type="button" onclick="setPresetCount(30)" class="btn btn-subtle btn-sm">30 Qs</button>
+            <button type="button" onclick="setPresetCount(50)" class="btn btn-subtle btn-sm">50 Qs</button>
+            <button type="button" onclick="setPresetCount('max')" class="btn btn-secondary btn-sm">All Selected</button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-md);">
+          <div class="field-group">
+            <label for="perPageSelect" class="field-label">Questions Per Page</label>
+            <select id="perPageSelect" class="select-input">
+              <option value="1">1 per page</option>
+              <option value="3" selected>3 per page</option>
+              <option value="5">5 per page</option>
+              <option value="10">10 per page</option>
+            </select>
+          </div>
+          <div class="field-group" style="justify-content:flex-end;">
+            <label style="display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer;">
+              <input id="shuffleCheckbox" type="checkbox" checked style="width:18px; height:18px; accent-color:var(--primary);">
+              <span style="font-weight:600; font-size:0.9375rem;">Shuffle questions</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Assessment Mode</span>
+          <label id="modeCardExam" class="mode-option selected">
+            <input type="radio" name="quizMode" value="exam" checked onchange="updateModeCards()">
+            <div>
+              <strong style="display:block; font-family:var(--font-headline);">Exam Mode (Timed Simulation)</strong>
+              <span style="font-size:0.875rem; color:var(--on-surface-variant);">LESS TIME per question, Chapter titles are hidden during the exam. Flag questions for review, inspect the Moodle attempt summary, and see explanations after submitting.</span>
+            </div>
+          </label>
+          <label id="modeCardPractice" class="mode-option">
+            <input type="radio" name="quizMode" value="practice" onchange="updateModeCards()">
+            <div>
+              <strong style="display:block; font-family:var(--font-headline);">Practice Mode (Immediate Feedback)</strong>
+              <span style="font-size:0.875rem; color:var(--on-surface-variant);">Shows chapter tags and checks each answer immediately on click with clinical rationale.</span>
+            </div>
+          </label>
+        </div>
+
+        <div id="configValidationMsg" class="inline-notice warn hidden">
+          Please select at least one chapter to begin your attempt.
+        </div>
+
+        <button id="startQuizBtn" type="button" onclick="startQuizAttempt()" class="btn btn-primary" style="width:100%;">
+          <span>Start Attempt</span>
+          <i data-lucide="arrow-right" aria-hidden="true" style="width:18px;height:18px;"></i>
+        </button>
+
+        <div id="lastScoreSummary" class="status-card hidden" data-status="ok">
+          <span class="kpi-label">Previous Completed Attempt</span>
+          <span id="lastScoreText" style="font-weight:700; font-size:0.9375rem;"></span>
+        </div>
+      </div>
+
+      <div id="menuCommentBox" class="panel hidden" dir="auto" style="white-space:pre-line; line-height:1.7; color:var(--on-surface);"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ACTIVE QUIZ WORKSPACE (MOODLE LAYOUT) -->
+    <section id="viewQuiz" class="hidden">
+      <div class="moodle-workspace">
+        <!-- Left Main Question Column -->
+        <div class="questions-column">
+          <div id="turnQuestionsList" style="display:flex; flex-direction:column; gap:var(--space-lg);"></div>
+
+          <!-- Bottom Pagination Bar -->
+          <div class="turn-nav-bar">
+            <button id="prevPageBtn" type="button" onclick="changePage(-1)" class="btn btn-subtle">
+              <i data-lucide="arrow-left" aria-hidden="true" style="width:18px;height:18px;"></i>
+              <span>Previous page</span>
+            </button>
+            <div style="text-align:center;">
+              <strong id="pageIndicatorText" style="font-family:var(--font-headline); display:block;">Page 1 of 10</strong>
+              <span id="pageRangeText" style="font-size:0.8125rem; color:var(--on-surface-variant);">Questions 1–3</span>
+            </div>
+            <div style="display:flex; gap:var(--space-sm);">
+              <button id="nextPageBtn" type="button" onclick="changePage(1)" class="btn btn-primary">
+                <span>Next page</span>
+                <i data-lucide="arrow-right" aria-hidden="true" style="width:18px;height:18px;"></i>
+              </button>
+              <button id="summaryFinishPageBtn" type="button" onclick="openAttemptSummary()" class="btn btn-success hidden">
+                <span>Finish attempt…</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Moodle Quiz Navigation Sidebar -->
+        <aside class="quiz-nav-sidebar" aria-label="Quiz navigation">
+          <div class="nav-sidebar-title">
+            <span>Quiz navigation</span>
+            <span id="navTotalBadge" style="font-size:0.8125rem; color:var(--on-surface-variant);">0 / 0</span>
+          </div>
+
+          <!-- Timer lives here, sticky alongside the question grid -->
+          <div id="dhikrBox" dir="rtl" style="text-align:center; font-family:'Amiri','Noto Naskh Arabic',serif; font-size:1.15rem; line-height:1.7; color:var(--on-primary-container); background:var(--primary-container); border-radius:var(--rounded); padding:var(--space-sm) var(--space-md); margin-bottom:var(--space-md);"></div>
+
+          <div id="headerTimerBox" class="timer-box timer-box-sidebar" aria-live="polite" title="Time remaining">
+            <i data-lucide="clock" aria-hidden="true" style="width:20px;height:20px;"></i>
+            <span id="timerDisplay">00:00</span>
+          </div>
+
+          <div class="nav-legend">
+            <span class="nav-legend-item"><span class="legend-swatch"></span> Unanswered</span>
+            <span class="nav-legend-item"><span class="legend-swatch saved"></span> Saved</span>
+            <span class="nav-legend-item"><span class="legend-swatch flagged"></span> Flagged</span>
+          </div>
+
+          <div id="quizNavGrid" class="nav-grid"></div>
+
+          <div class="nav-sidebar-footer">
+            <div class="nav-stats-row">
+              <span>Answered: <strong id="navAnsweredCount">0</strong></span>
+              <span>Flagged: <strong id="navFlaggedCount">0</strong></span>
+            </div>
+            <button type="button" onclick="openAttemptSummary()" class="btn btn-primary" style="width:100%;">
+              Finish attempt…
+            </button>
+            <button id="exitQuizInlineBtn" type="button" onclick="handleInlineExit(this)" class="btn btn-subtle btn-sm" style="width:100%;">
+              Exit to Start Menu
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MOODLE ATTEMPT SUMMARY SCREEN -->
+    <section id="viewSummary" class="hidden">
+      <div class="panel" style="max-width:880px; margin:0 auto;">
+        <div style="border-bottom:1px solid var(--outline-variant); padding-bottom:var(--space-md); margin-bottom:var(--space-md);">
+          <h2 class="section-heading">Summary of Attempt</h2>
+          <p class="lede">Review the status of each question before submitting your attempt for final grading.</p>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-md); margin-bottom:var(--space-md);">
+          <div class="status-card" data-status="ok" style="flex:1; min-width:160px;">
+            <span class="kpi-label">Answer Saved</span>
+            <strong id="summarySavedNum" class="kpi-value">0</strong>
+          </div>
+          <div class="status-card" data-status="warn" style="flex:1; min-width:160px;">
+            <span class="kpi-label">Not Yet Answered</span>
+            <strong id="summaryUnansweredNum" class="kpi-value">0</strong>
+          </div>
+          <div class="status-card" data-status="alert" style="flex:1; min-width:160px;">
+            <span class="kpi-label">Flagged</span>
+            <strong id="summaryFlaggedNum" class="kpi-value">0</strong>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto; border:1px solid var(--outline-variant); border-radius:var(--rounded);">
+          <table class="moodle-table">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Status</th>
+                <th>Flagged</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="submitConfirmNotice" class="inline-notice warn hidden" style="margin-top:var(--space-md);">
+          Click <strong>Confirm: Submit all and finish</strong> to lock your answers and view your final score and clinical explanations.
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--space-md); margin-top:var(--space-lg);">
+          <button type="button" onclick="returnToAttempt()" class="btn btn-secondary">
+            <i data-lucide="arrow-left" aria-hidden="true" style="width:18px;height:18px;"></i>
+            <span>Return to attempt</span>
+          </button>
+          <button id="finalSubmitBtn" type="button" onclick="handleFinalSubmit(this)" class="btn btn-primary">
+            <span>Submit all and finish</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: RESULTS & REVIEW SCREEN -->
+    <section id="viewResults" class="hidden" style="display:flex; flex-direction:column; gap:var(--space-lg);">
+      <div class="panel">
+        <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:var(--space-md); padding-bottom:var(--space-md); border-bottom:1px solid var(--outline-variant);">
+          <div>
+            <span id="resultStateChip" class="mode-pill">Finished</span>
+            <h2 class="section-heading" style="margin-top:var(--space-xs);">Attempt Review &amp; Clinical Feedback</h2>
+            <p id="resultTimestampText" class="lede"></p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+            <button id="resolveMistakesBtn" type="button" onclick="startMistakeRetake()" class="btn btn-primary">
+              <i data-lucide="rotate-ccw" aria-hidden="true" style="width:18px;height:18px;"></i>
+              <span>Re-solve Mistaken Questions (<span id="mistakeCountBadge">0</span>)</span>
+            </button>
+            <button type="button" onclick="retrySameConfig()" class="btn btn-secondary">New Set</button>
+            <button type="button" onclick="goToStartMenu()" class="btn btn-subtle">Start Menu</button>
+          </div>
+        </div>
+
+        <div class="kpi-row" style="margin-top:var(--space-md);">
+          <div class="status-card" id="kpiScoreCard" data-status="ok">
+            <span class="kpi-label">Marks</span>
+            <span id="resMarksValue" class="kpi-value">0.00 / 0.00</span>
+          </div>
+          <div class="status-card" id="kpiGradeCard">
+            <span class="kpi-label">Grade</span>
+            <span id="resGradeValue" class="kpi-value">0%</span>
+          </div>
+          <div class="status-card">
+            <span class="kpi-label">Time Taken</span>
+            <span id="resTimeValue" class="kpi-value">00:00</span>
+          </div>
+          <div class="status-card" data-status="warn">
+            <span class="kpi-label">Flagged Questions</span>
+            <span id="resFlaggedValue" class="kpi-value">0</span>
+          </div>
+        </div>
+
+        <div id="resultMediaBox"></div>
+
+        <div style="margin-top:var(--space-lg); padding-top:var(--space-md); border-top:1px solid var(--outline-variant);">
+          <h3 style="margin:0 0 var(--space-sm) 0; font-family:var(--font-headline); font-weight:700; font-size:1rem;">Performance by Chapter</h3>
+          <div id="chapterBreakdownGrid" class="chapter-breakdown-grid"></div>
+        </div>
+      </div>
+
+      <!-- Review Layout: Filtered Question Cards + Review Nav Sidebar -->
+      <div class="moodle-workspace">
+        <div class="questions-column">
+          <div class="panel" style="padding:var(--space-md);">
+            <div class="filter-row">
+              <strong style="font-family:var(--font-headline); font-size:1rem;">Filter Questions</strong>
+              <div class="filter-pills">
+                <button type="button" class="filter-pill active" data-filter="all" onclick="setReviewFilter('all')">All (<span id="fCountAll">0</span>)</button>
+                <button type="button" class="filter-pill" data-filter="incorrect" onclick="setReviewFilter('incorrect')">Incorrect / Unanswered (<span id="fCountInc">0</span>)</button>
+                <button type="button" class="filter-pill" data-filter="correct" onclick="setReviewFilter('correct')">Correct (<span id="fCountCor">0</span>)</button>
+                <button type="button" class="filter-pill" data-filter="flagged" onclick="setReviewFilter('flagged')">Flagged (<span id="fCountFlag">0</span>)</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="reviewQuestionsList" style="display:flex; flex-direction:column; gap:var(--space-lg);"></div>
+        </div>
+
+        <aside class="quiz-nav-sidebar" aria-label="Review navigation">
+          <div class="nav-sidebar-title">
+            <span>Review navigation</span>
+          </div>
+          <div class="nav-legend">
+            <span class="nav-legend-item"><span class="legend-swatch" style="background:var(--tertiary-container); border-color:var(--tertiary);"></span> Correct</span>
+            <span class="nav-legend-item"><span class="legend-swatch" style="background:var(--error-container); border-color:var(--error);"></span> Incorrect</span>
+            <span class="nav-legend-item"><span class="legend-swatch flagged"></span> Flagged</span>
+          </div>
+          <div id="reviewNavGrid" class="nav-grid"></div>
+          <div class="nav-sidebar-footer">
+            <button id="sidebarMistakeBtn" type="button" onclick="startMistakeRetake()" class="btn btn-primary btn-sm" style="width:100%;">
+              Re-solve Mistaken
+            </button>
+            <button type="button" onclick="exportResultsCsv()" class="btn btn-subtle btn-sm" style="width:100%;">
+              Export Review CSV
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    // ============================================================
+    // >>> STEP 1 - GENERAL SETTINGS (EDIT HERE) <<<
+    // Only change the text/numbers between the backticks ` ` or after the "=" sign.
+    // ============================================================
+    
+    // [SETTING 1] Text shown at the top-middle of the main menu.
+    //   To remove it completely, write:  const MENU_TOP_TEXT = ``;
+    const MENU_TOP_TEXT = `بسم الله الرحمن الرحيم`;
+    
+    // [SETTING 2] The quiz title shown at the top of the page and in the browser tab.
+    const QUIZ_TITLE = `HVD incomplet أسئلة عنيفة`;
+
+    // [SETTING 3] Sentences shown in the side bar while solving.
+    // ONE of them is picked at random for each session.
+    //   ADD a sentence:    add a new line like   `your sentence`,
+    //   DELETE a sentence: delete its whole line
+    //   To show nothing:   leave the list empty  []
+    const SIDEBAR_PHRASES = [
+      `اذكر الله سبح استغفر`,
+      `صلي على رسول الله -ﷺ-`,
+      `سبحان الله وبحمده عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته`
+    ];
+
+    // [SETTING 4] Seconds allowed for ONE question in each mode.
+    const EXAM_SECONDS_PER_QUESTION = 40;
+    const PRACTICE_SECONDS_PER_QUESTION = 60;
+
+    // [SETTING 5] OPTIONAL comment shown in a box UNDER the "Attempt Settings" side panel
+    // of the main menu. You can write several lines (just press Enter inside the backticks).
+    //   To remove it completely, write:  const MENU_SIDEBAR_COMMENT = ``;
+    const MENU_SIDEBAR_COMMENT = `****مستويات الصعوبة****
+جراحة: صعب
+باطنة: متوسط
+clinical patho.: عادي
+patho: بصمجة
+pharma: متوسط
+إذا لاحظت أخطاء أو عايز تضيف أسئلة ابعت على التلجرام دا @`;
+
+    // [SETTING 6] Name of the CSV file created by the "Export Review CSV" button.
+    const CSV_FILE_NAME = `exam_review.csv`;
+
+    // ============================================================
+    // >>> STEP 2 - MEDIA (pictures / gifs / videos) <<<
+    // ============================================================
+    // >>> MEDIA SETTINGS (EDIT HERE) <<<
+    // Put your image / gif / video files inside the folder named below,
+    // next to this HTML file. See the "HOW TO" notes under each line.
+    // ============================================================
+
+    // [MEDIA 1] Folder that holds all your media files (keep the trailing slash).
+    const MEDIA_FOLDER = `media/`;
+
+    // [MEDIA 2] Extensions the page will try when a name is written WITHOUT an extension.
+    // (Example: "smart head" -> tries smart head.jpg, smart head.png, ... in this order.)
+    const MEDIA_EXTENSIONS = [`jpg`, `jpeg`, `png`, `gif`, `webp`, `mp4`, `webm`];
+
+    // [MEDIA 3] Result-screen pictures. One is picked at random for each finished attempt.
+    //  - ADD a picture:     add its name inside the matching [ ] list, e.g.  `success4`
+    //  - DELETE a picture:  remove its name (and the comma next to it)
+    //  - CHANGE a picture:  replace the name between the backticks
+    //  Names can include the extension (`success1.gif`) or not (`success1`).
+    const RESULT_MEDIA = {
+      success:  [`success1.jpg`, `success2.jpg`, `success3.jpg`,`parrot boom.mp4`],    // score = 100%
+      practice: [`practice1.jpg`, `practice2.gif`, `practice3.jpg`], // score 60.00% - 99.99%
+      tryagain: [`tryagain1.jpg`, `tryagain2.jpg`, `tryagain3.jpg`]  // score 0.00% - 59.99%
+    };
+
+    // [MEDIA 4] Pictures inside explanations are NOT set here.
+    // Write them at the END of a question's explanation (the 6th item of its line in RAW_BANK):
+    //     `your explanation, image: smart head`
+    // or with an extension:   `your explanation, image: smart head.gif`
+
+    // ============================================================
+    // >>> STEP 3 - PASTE YOUR QUESTIONS HERE <<<
+    // Delete the sample questions between the two backticks ` ` below and paste yours.
+    //
+    // HOW TO WRITE THEM (simple rules):
+    //  1) SECTION (optional): a line starting with ONE #     # Section 1
+    //     (also accepted:  Section: Section 1)
+    //     A section groups the chapters written under it. Section names can repeat chapter names.
+    //  2) CHAPTER: a line starting with TWO ##               ## Chapter 1
+    //     (a chapter belongs to the last section written above it;
+    //      if you never write a section, chapters are shown without sections)
+    //  3) Each question starts with a number:                1- What is ...?
+    //     (also accepted:  1. What is ...?   1) What is ...?   Q: What is ...?)
+    //  4) Options start with a letter (a-e):                 a. First option
+    //     (also accepted:  a) First option)
+    //  5) Mark the CORRECT answer in ONE of two ways:
+    //       Way A - add a line after the options:            Answer: b
+    //               (also accepted: "Answer -> B", "Answer: b (explanation)")
+    //       Way B - put a ✅ after the correct option:        d. 25 ✅ (explanation)
+    //  6) EXPLANATION (optional): put it in brackets after the answer:
+    //                                                        Answer: b (because ...)
+    //     or on its own line:                                Explanation: because ...
+    //  7) PICTURE in the EXPLANATION (optional): add ", image: name" at its end:
+    //                                                        Answer: b (because ..., image: heart diagram)
+    //  8) PICTURE in the QUESTION (optional): add "(image: name)" at the end of the question text:
+    //                                                        3- What does this picture show? (image: x-ray 1)
+    //     or write it on its own line right after the question, before the options:
+    //                                                        image: x-ray 1
+    //     (the file must exist inside the media folder - see STEP 2)
+    //     Several pictures can be separated by |             image: x-ray 1 | x-ray 2
+    //  9) Lines starting with // are ignored (use them for your own notes).
+    // 10) Empty lines are fine. A question or option can continue on the next line.
+    // 11) Do NOT type a backtick ` inside the questions.
+    //
+    // If something is written wrongly, a red warning box appears on the main menu
+    // telling you exactly which question to fix.
+    // ============================================================
+    const QUESTIONS_TEXT = `
+
+// ---------------- SAMPLE QUESTIONS (delete everything from here to the closing backtick) ----------------
+
+# Surgery
+## Acute ischemia
+1- While in emergency room, an old man runs in and complains of splashing-pain at both of his legs, you take breif history:  he is 65-year-old no-HTN but DM, no history of cardiac or blood diseases, the pain started gradually hours ago. you examin both legs, and the patient can feel somewhere above mid of thighs. what is your management approach?
+a. Definitely an endovascular intervention
+b. Give local anethesaia and ask for CTA lower limbs
+c. Heparinization, analgesics then revascularize evaluated by imaging ✅️ ("runs" = motor activity intact so, NOT class III, "can feel mid thighs" = above toes sensory loss". It is class IIB, "GRADUALLY hours ago, 65-yr & DM" = suggests atherosclerosis & and the presence of collaterals. Heparin is 1st step to prevent further clotting & analgesia *splashing-pain habiby*. Next step can't be determined except by knowing the exact level of occlusion. "Both thighs" = heavly suggestes saddle embolus at abdominal aorta biforcation , image: elmo-fire.mp4))
+d. Check distal pulses to evaluate level of ischemia then give IV warfarin or heparin
+e. Give analgesics then hospitalization and schedule for amputation
+
+2- About acute arterial embolism:
+a. Most emboli originate on top of atherosclerosis
+b. Angiography is always indicated before management
+c. Arterial bypass is usually indicated
+d. Gangrene if develops it is moist type ✅️
+
+3- A 70-year-old patient with atrial fibrillation undergoes an urgent arterial embolectomy for acute lower limb ischemia. What is the correct technical application of the Fogarty balloon catheter during this procedure?
+a. The catheter is passed into the vein adjacent to the artery to compress the arterial occlusion indirectly.
+b. The catheter is passed distal to the site of the embolus, the balloon is inflated, and the catheter is withdrawn to extract the clot. ✅️
+c. The balloon is inflated directly inside the center of the embolus to crush it radially against the arterial wall.
+d. The catheter is advanced proximal to the embolus, the balloon is inflated, and high-pressure saline is injected to propel the clot into collaterals.
+
+## Diseases of lymph nodes
+A 29 years old male presents with small opening related to the anterior border of sternomastoid of 5 months duration giving straw colored discharge. On examination, the opening is surrounded by macerated crescent skin edges with palpable underlying mass firm in consistency. Which of the followings is incorrect regarding your diagnosis?
+a. Systemic Rifampicin and INH could be effective alone in healing of early cases
+b. The case considered late stage of T.B. lymphadenitis
+c. The case considered primary pathology that treated effectively by excision of this sinus ✅️
+d. A trial for previous mass excision is one of the precipitating factors for this pathology
+
+## Vascular trauma
+1-An 82-year-old patient came on-wheelchair to the ED complaining of severe pain in the medial aspect of knee joint, with a 2x3 cm swelling at the same site, he is an ex-smoker, hypertensive but not diabetic. What is your initial response?
+a. Palpation of distal arteries ✅️ (no hard signs, no soft signs, no signs or history of ischemia, at LEAST perform the clinical confirmation to exclude vascular injury, then investigate or referee)
+b. Start CT angiography
+c. Confirm a lesion with duplex scan
+d. Send to home
+e. Referral to orthopaedic clinic
+
+2- 2- You (a “little” surgeon) take responsibility of a car accident victims, one of them has a fractured left humerus and bleeds profusely. You perform GSC (Glasgow Coma Scale) the result is GSC < 8. What is your management manner?
+a. Manage the fractured bone, stop the bleeding by tourniquet then saline or ringer transfusion
+b. Repair the bleeding artery by proline sutures, stop bleeding by temporary tourniquet till reaching radiology room then consult an orthopedic surgeon
+c. Insert endotracheal tube, Compression over the bleeding site then manage the fracture and suture the wound ✅️ (GSC < 8 -> cannot breath adequately (check 3rd yr book), ABCD “C” for circulation control (stop the bleeding). After the patient is stable, we can now manage the fracture then repair the vessels (check 4th book TTT of arterial inj.), image: parrot boom.mp4 )
+d. Immediate compression on the bleeding site, fluid therapy then investigate using F.A.S.T (ultrasound)
+
+3- One of A-V fistula complications
+a. Acute ischemia
+b. Atherosclerosis
+c. Varicose veins ✅️ (مكتوبة ضمن اسباب VV)
+d. Thrombophlebitis
+
+4- A 28-year-old fit patient needs AAA repair. Which may be preferred for long-term durability?
+a. Open repair ✅ (ارجع للكتاب لأن الشرح هيطول حبة)
+b. CTA guided endovascular repair
+c. Coil embolization
+d. Observation for life and control of hypertension; mainly β-blockers
+e. Ligation by 0.5 cm above and below the affected part, symptoms relief with sympathectomy
+
+5- A 70-year-old male smoker has a pulsatile, expansile mass below the level of rib cage, vitals of the patient reveals: pulse 68/min regular, BP 167/102 mmHg, RR 13/min . What is the most likely diagnosis and what is the most fearing complication?
+a. Squamous cell carcinoma; metastasis
+b. Abdominal aortic aneurysm; Rupture ✅ (pulsatile & expansile mass, below rib cage = abdomen 😃)
+c. Thoracic aortic aneurysm; Aortic dissection
+d. Hernia; gangrene
+e. A-V fistula between abdominal aorta & Lt renal vein; renal hypertension
+
+## Chronic ischemia
+1- A 63-year-old diabetic male presents with cramp-like pain in the left leg when walking for long distances. On examination, there is weak pulsation at left popliteal artery, cold foot compared to thigh but no ulcers or muscle wasting. What is the site of pathology and definitive treatment?
+a. Determined by CTA; intravascular stenting to prevent restenosis
+b. Superficial femoral artery; control diabetes and care of feet ✅️
+c. Left calf muscles; conservative treatment
+d. Tibials or/and popliteal arteries; PTA (Percutaneous translumeinal angioplasty)
+
+2- 14-year-old female presents with dark patches over both of her hand's finger tips, she denies any chronic illness (DM, HTM, cardiac diseases..). What is your management approach?
+a. Avoid cold weather and local vasodilator cream
+b. Vasodilator drugs
+c. Check peripheral pulses ✅️ (عشان تحدد دا مجرد raynauds ويروح بشوية دفى ولا في حوارات في الشرايين،،، وهتكلف البنت أشعة وعملية ليه؟ كفاية مصاريف يا ناس)
+d. Ask for duplex scan and follow up next week. If the case worsens then plan for cervico-facial sympathectomy
+
+3- What is the commonest site of chronic ischemia formation?
+a. Superficial femoral artery
+b. Popliteal artery biforcation
+c. Coronary arteries ✅️
+d. Carotid arteries
+
+4- GG. A 35-year-old waiter came to your clinic complaining of repeated claudication when walking for about 4 blocks (600 meters average). The patient mentions a previous penetrating trauma at the abdomen. What further information of clinical value should you ask about?
+a. Do you need to stop walking when claudication occurs?
+b. What is the site of the trauma?
+c. Do you smoke? If yes, how many packs?
+d. Are there any varicosities over your legs?
+e. All of the above ✅️ (Chronic ischemia grading (claudication), AV fistula or aneurysm (trauma), Beurger's disease (age 35, smoker), varicose veins (job is waiter)...allll are DD so all the questions indeed may help narrow the scope to a specefic diagnosis)
+
+## Gangrene
+1- Gangrene; which of the following is not a predisposing factor?
+a. Buerger’s disease
+b. Infection
+c. Repeadted intra-arterial drug injection
+d. Uncontrolled diabetes
+e. Deep vein thrombosis insufficiency ✅️ (def. gangere: death & putrefaction of tissues due to loss of BLOOD SUPPLY with or without infection)
+
+2- A soldier's contaminated crush wound has rapidly spreading gangrene with gas. What is most likely the infectious organism group?
+a. Filaria
+b. Streptococcus viridans
+c. Mycobacteria
+d. Clostridia ✅
+e. Plasmodium
+
+3- A 54-year-old feveric patient suffers from lower leg pain and progressive growing, cold & blackish fluid-filled bubble in the foot after a fight with pirates of the caribbean. What is your diagnosis?
+a. Septic moist gangrene ✅️ (A fight points to trauma, Fever usually points to infection, Fluid-filled points to "moist, wet, fluid...", image: pirate.mp4))
+b. Gas gangrene
+c. Aseptic moist gangrene
+d. Probably tea and rum
+
+4- Dry gangrene is characterized by all of the following except
+a. Mummified tissues
+b. Etiology includes crushing of blood vessels
+c. Associates with chronic ischemia
+d. Foul odour ✅️ (in septic gangrene only)
+
+5- A 58-year-old man with a 12-year history of type 2 diabetes presents with a 2-day history of a red, warm, swollen, and tender right foot. He has a mild fever. Examination shows spreading erythema over the dorsum of the foot with local tenderness. He is otherwise hemodynamically stable. What is the best management for this patient?
+a. Start broad spectrum antibiotic for 1-2 weeks. If no response do debritment
+b. Oral Amoxicillin-clavulanate for 1-2 weeks and follow up ✅️
+c. Intravenous ceftriaxone for 2-4 weeks
+d. Get married....
+e. Ask for culture/sensitivity and radiological investigation first
+
+## Varicose veins
+1- A 21-year-old woman is referred to your office because of multiple lower extremity varicose veins. She has large varicosities in the distribution of the long saphenous vein. What is the next step in management?
+a. A ligation and stripping operation
+b. Ligation of both the long and short saphenous system
+c. Sclerotherapy
+d. Duplex evaluation along with clinical correlation as an essential initial step ✅️ (ما تعمل دوبلكس يا عم وتشوف ايه الدنيا، هتروح عمياني تدخل دواء ولا تعمل عملية!؟)
+e. Compression stockings and anticoagulation therapy
+
+2- A 65-year-old patient with a 15-year history of primary varicose veins and chronic ambulatory venous hypertension presents with a persistent lower leg ulcer. Over the past three months, the ulcer margin has turned raised and everted with a hard indurated base and necrotic floor. What is the pathophysiology and how to confirm an accurate diagnosis?
+a. Venous HTN with atherosclerosis causes ischaemic necrosis, forming a mixed ulcer; Ankle-brachial index and CT angiography
+b. Venous hypertension causes chronic injury, hypoxia and inflammation, leading to squamous cell carcinoma; biopsy ✅ (سن كبير وخلال 3 شهور = توقع cancer، وصفات ulcer السؤال دا هتلاقيها في كتاب سنة ثالثة متماشي مع SCC 😊)
+c. Varicosities cause leucocyte trapping and fibrin cuffs, leading to a non-healing fibrotic venous ulcer; duplex ultrasound
+d. Chronic inflammation and repeated re-epithelialisation transform epithelium to basal cell carcinoma; punch biopsy
+
+3- A 74-year-old man who has worked as a factory worker for 30 years, presents with a 4-month history of progressive heaviness and aching in the right leg, worse at the end of the day and relieved by elevation. He also reports itching and mild swelling around the ankle. On examination there are dilated, tortuous veins along the medial aspect of the leg and thigh, brownish pigmentation, and a shallow ulcer with an irregular margin and a granulating base over the medial malleolus. Peripheral pulses are palpable. What is most likely the diagnosis?
+a. Primary varicose veins with chronic venous insufficiency and venous ulcer ✅️ (great saphenous system) 
+b. Post-thrombotic syndrome with secondary varicose veins; deep venous obstruction and reflux
+c. Tumor compressing on the arterial and venous system of lower limb
+d. Chronic limb-threatening ischemia due to atherosclerotic peripheral arterial disease
+
+4- Perforator veins are defined as
+a. Connect superficial veins together
+b. Drain skin directly to deep venous system, present 5cm medial and lateral to the symphysis pubis
+c. Pierce deep fascia and connects superficial venous system to deep system ✅
+d. Superficial circumflex iliac, superficial epigastric, superficial external pudendal
+
+5- The communicator veins are
+a. Veins that connect superficial system veins together ✅️ (commrade, image: stalin.mp4)
+b. Veins pierce deep fascia and drains into superficial venous systems
+c. Veins that drain the deep fascia to the main systemic veins
+d. Juniors of the Soviet Union with blue hats
+e. Veins at the junctions between large veins; saphenofemoral junction, iliofemoral junction
+
+# Int. Med
+## Hematologic Malignancies
+
+1-Essential thrombocythemia presents with
+a. high incidence of thrombosis
+b. Risk of lymphadenopathy
+c. high incidence of bleeding
+d. A & C ✅️
+
+2-Complications of Extramedullary hematopoiesis include
+a. Ascites ✅️
+b. Myelofibrosis
+c. Immunosuppression 
+d. Sometimes life is... well... you know...
+
+3- Do you really think that a patient suffering from MYELOFIBROSIS has the tendency to bleed and/or develop a thrombus?
+a. Yes for both✅️
+b. Neither bleeding nor thrombosis
+c. Higher tendency for bleeding but not thrombosis
+d. No comment 🤷
+
+4- A 40-year-old male patient came to your clinic complaining of reddish hands and feet, with cramps in the right upper quadrant of abdomen. "YOUR" clinical examination reveals splenomegly and injection of the conjunctiva. What is the main cause of these clinical features?
+a. Essential thrombocythemia
+b. Blood viscosity ✅️
+c. My examination is inaccurate 😔
+d. Thrombophlebitis
+e. Premature destruction of RBCs
+
+5- The core difference between lymphoma and lymphoid leukemia is
+a. Lymphoma settles in a lymph node, Lymphoid leukemia is circulating in blood ✅️
+b. Mature cancerous lymphoid cells are lymphomas, while immature ones in the bone marrow are leukemias
+c. Lymphoid leukemia is a subtype of non-Hodgkin lymphoma
+d. Lymphoma affects T-cells mainly, Lymphoid leukemia targets all lymphoid cells
+
+6- A 72-year-old man presents with absolute lymphocytosis (WBC 45,000/uL with 80% lymphocytes), mild anemia, and no symptoms. Physical examination shows rubbery. mobile cervical lymph nodes. Which of the following is the most appropriate initial management?
+a. Stem cell transplantation
+b. Splenectomy
+c. Immediate combination chemotherapy
+d. Delay treatment until disease progression ✅️
+
+7- What diffentiates Acute lymphoblastic leukemia (ALL) clinically from acute myelogenous leukemia?
+a. Genetic study as PCR
+b. Splenomegly
+c. Bone pain and tenderness
+d. Central nervous system manifestations ✅️
+
+8- A 70-year-old female undergoes a routine checkup. She is asymptomatic. CBC reveals WBC 45,000/cmm with 85% small, mature-looking lymphocytes and numerous smudge cells. Hemoglobin and platelets are within normal limits. What is the most likely diagnosis?
+a. Chronic Myeloid Leukemia (CML)
+b. Chronic Lymphocytic Leukemia (CLL) ✅️
+c. Acute Myeloid Leukemia (AML)
+d. Acute Lymphoblastic Leukemia (ALL)
+
+## Platelet disorders and coagulation defects
+1 -A 26-year-old female presents with menorrhagia, diagnosed as thrombocytopenia. How to differentiate if it is primary (idiopathic) or secondary?
+a. Perform PT & PTT
+b. Palpation of spleen ✅️ (قالك *clinically* ومكتوبة بين السطور في المحاضرة)
+c. Bone pain and tenderness
+d. CBC
+
+2- A 60-year-old man with sepsis secondary to pneumonia develops widespread petichiae, bleeding from venipuncture, and acrocyanosis of the fingers. Labs: platelets 40,000/uL, PT prolonged, PTT prolonged, fibrinogen low, D-dimer elevated. According to the document the most common clinical finding in acute uncompensated DIC is
+a. Thrombosis
+b. Bleeding ✅️
+c. Fever
+d. Renal failure
+
+3- A 30-year-old man presents with recurrent hemarthrosis of the knees and elbows sinc childhood. He has no history of ... or mucosal bleeding. Which of the following could be the diagnosis?
+a. Von Willebrand disease
+b. Immune thrombocytopenia purpura
+c. Hemophilia A ✅️
+d. Disseminated intravascular coagulation
+
+4- A 26-year-old woman developed new thrombocytopenia after trimethoprim-sulfamethoxazole for cellulitis. Platelets are 77,000/µL, no bleeding symptoms, normal differential and no splenomegaly. What should be done?
+a. Discontinuing antibiotics and repeating CBC in 1 week ✅️
+b. Corticosteroids
+c. Bone marrow biopsy
+d. Hospitalization for close observation
+
+# Clinical patho
+## Hemostasis
+1- What is the rule of protien S in hemostasis?
+a. Slowing the coagulation cascade by depletion of vitamin K
+b. Enhancing catalytic activity of protein C ✅️ (باقي الاختيارات بتتكلم عن البيعمله PC، واختيار البوتاسيوم ملوش علاقة)
+c. Inactivation of factor Va and factor VIIIa
+d. Secondary inactivation of factors X and II
+
+2- Normal range of Prothrombin time
+a. 4-11 minutes
+b. 26-40 seconds
+c. 11-14 seconds ✅️
+d. 14-16 minutes
+
+3- All of the following causes prolongation of PTT, except
+a. Deficiency of factor VII✅️ (VII is part of extrinsic pathway only, not intrinsic nor common pathways, other answers affects intrinsic pathway)
+b. Hemophilia A
+c. Hemophilia B
+d. Deficiency of factor XII
+
+4- A Lab test reveals PT ~ 17s and aPTT ~ 32s, these results suggests
+a. Extrinsic & intrinsic pathways abnormality
+b. Extrinsic pathway abnormality ✅️ (normal PT=11-14 , normal aPTT=26-40)
+c. Intrinsic pathway abnormality
+d. Common pathway abnormality
+
+5- Laboratory diagnosis of Hemophilia A
+a. Christmas factor deficiency
+b. vWF deficiency
+c. Factor IX deficiency
+d. Factor VIII deficiency ✅️
+
+6- Which of the following tests can confirm DIC? صعب جدًا يجي دا
+a. Reduced factor I
+b. Prolongation of all coagulation time tests
+c. increased FDP & factor II
+d. increased D dimer & FDP
+e. It depends ✅️(بعد ما اكلينيكيًا تشوف الحالة، هتبدأ بالplatelets count و times وتأكد بالD-dimer 😈)
+
+7- Platelet count in ITP (idiopathic thrombocytopenia)
+a. < 11,000 cmm
+b. < 150,000 cmm ✅️ (normal platelet count 150-400K)
+c. > 400,000 cmm
+d. 200,000-300,000 cmm
+
+8- Final diagnosis of thrombocytopenia requires
+a. ADAMTS13
+b. Palpation of spleen
+c. D dimar test
+d. Bone marrow aspirate ✅️
+
+9- HUS may cause
+a. Visual disturbance and headache
+b. Prolonged PTT and PT 
+c. Renal affection and failure ✅️ (HUS => cold kid (no fever, child, kideny), TTP => hot nervous adult (fever, neurologic affection, more in adults))
+d. Low LDH level
+
+10- The enzyme that breaks vWF is
+a. ADAMTS13 ✅️
+b. Factor VIII
+c. Theomboplastin
+d. Serine protease
+
+11- HUS can be differentiated from TTP by
+a. Deficient ADAMTS13
+b. Normal PT
+c. Normal PTT
+d. Normal ADAMTS13 ✅️ (لو صيغة السؤال تلخبط... فالسؤال عن HUS يا بتوع الانجليزي)
+
+12- Normal range of Thrombin time
+a. 4-11 minutes
+b. 26-40 seconds
+c. 11-14 seconds
+d. 14-16 seconds ✅️
+
+13- Normal range of clotting time
+a. 1-4 minutes
+b. 26-40 seconds
+c. 11-14 seconds
+d. 4-11 minutes ✅️
+
+14- How is the thrombin time test performed?
+a. Adding diluted thrombin to citrated plasma ✅️
+b. Adding tissue thromboplastin and calcium to citrated plasma
+c. Adding phospholipids and calcium to citrated plasma
+d. Adding diluted heparin to citrated plasma
+e. Measuring time since injecting blood sample into unheparinized tube
+
+15- The bad E. Coli that secrets verotoxin, which is stolen from Shigella BTW, may cause
+a. Hemolytic uremic syndrome and bloody diarrhea ✅️
+b. Thrombotic thrombocytopenia purpura
+c. Bone marrow depression
+d. Carpal tunnel syndrome
+
+16- Whicn test is elevated in disseminated intravascular coagulation (DIC)?
+a. Fibrinogen
+b. Platelet count
+c. Factor VIII
+d. D-dimer ✅️
+
+17- Prothrombin time is prolonged in :
+a. Idiopathic thrombocytopenic purpura
+b. Hemophilia A
+c. Massive liver disease ✅️
+d. Bone marrow failure
+e. Thrombocytopenia purpura
+
+18- In ITP there is
+a. Prolonged PT
+b. Prolonged PTT
+c. Decreased platelet count
+d. Increased bone marrow megakaryocytes
+e. Both decreased platelet count and increased bone marrow megakaryocytes ✅
+
+19- Prothrombin time is used to monitor:
+a. Intravenous anticoagulant therapy
+b. Oral anticoagulant therapy ✅
+c. A and B
+d. Platelet function defect
+
+20- A 28-year-old man develops a DVT after a long airplane flight. Testing reveals activated protein C resistance due to the factor V Leiden mutation. Activated protein C normally acts as an anticoagulant by:
+a. Increasing plasminogen activator
+b. Inhibiting tissue factor
+c. Activating antithrombin III
+d. Inactivating activated factors V and VIII ✅
+
+21- Inherited predisposition to deep vein thrombosis includes all the following causes, except
+ دا سؤال  mix فارما على فسيولوجي على كلنكال باثو
+a. Antithrombin deficiency
+b. Factor V mutation (heterozygous and homozygous)
+c. Protein C deficiency
+d. Protein S excess ✅ (protein S & C are physiological ANTI-coagulants)
+
+# Pathology
+## Pathology of lymphoma
+1- Starry sky appearance is a characteristic histologic feature of which of the following?
+a. Burkitt lymphoma ✅️
+b. Folhcularlymphpma
+c. Mantie cell lymphoma
+d. Small cell lymphoma
+
+2- Which of the following from low grade non-Hodgkin's lymphoma
+a. Dffuse large B-cell cell lymphoma
+b. Lymphobilastic lymphomaa
+c. Burkitt lympnoma
+d. Follicular lymphoma ✅️
+
+3- Reed-Sternberg cells are characterized by all of the following except
+a. Negative for Leukocyte common agent (CD45)
+b. Positive for CD15 and CD30
+c. Positive for CD19 ✅️
+d. Negative for B-cell & T-cell antigen
+
+4- Hodgkin lymphoma is a type of cancer derived from
+a. B lymphocyte ✅️ (سؤال حنين)
+b. T lymphocyte
+c. Common lymphoid cell
+d. Macrophage
+
+5- It is characterized by "Popcorn" 🍿 type cells
+a. Non-Hodgkin lymphoma
+b. Nodular lymphocyte predominant Hodgkin lymphoma ✅️
+c. Mixed cellularity classical Hodgkin lymphoma
+d. Nodular sclerosis classical Hodgkin lymphoma
+
+# Pharma
+## Anticoagulants
+1- Which is not an adverse effect of unfractionated heparin?
+a. Hair loss
+b. Osteoporosis
+c. Congenital anomalies ✅
+d. Thrombocytopenia
+
+2- Which of the following is considered an adverse effect of long-term use of unfractionated heparin?
+a. Hirsutism
+b. Bone marrow depression
+c. Thrombotic thrombocytopenic purpura
+d. Osteoporosis ✅
+
+3- A 58-year-old woman with nonvalvular atrial fibrillation requires anticoagulation using an oral direct thrombin inhibitor. Which anticoagulant is appropriate?
+a. Warfarin
+b. Argatroban
+c. Dabigatran ✅
+d. Rivaroxaban
+
+4- A patient develops severe thrombocytopenia in response to treatment with unfractionated heparin and still requires parenteral anticoagulation. The patient is most likely to be treated with which of the following?
+a. Rivaroxaban
+b. Dabigatran
+c. Enoxaparin
+d. Argatroban ✅
+
+5- Anti-prothrombin and used orally
+a. Warfarin ✅
+b. LMWH
+c. Dabigatran 
+d. Rivaroxaban
+
+6- What is heparin induced thrombocytopenia (HIT)? سؤال طويل على غير عادة قسم الفارما
+a. Osteoporosis after IV long use
+b. aggregation of platelets and thrombi formation ✅ (هيحصل جلطات من الهيبارين، صدمة صح؟)
+c. consuming thrombin leading to bleeding
+d. Immune mediated thrombolysis
+
+`;
+
+    // ============================================================
+    // >>> DO NOT EDIT BELOW THIS LINE <<< (it reads your text above)
+    // ============================================================
+    function parseQuestionText(raw) {
+      const chapters = [];
+      const bank = [];
+      const warnings = [];
+      const letters = `abcde`;
+      let chapter = null;
+      let section = ``;
+      let q = null;
+      let stage = `stem`;
+
+      function ensureChapter() {
+        if (!chapter) {
+          chapter = { id: chapters.length + 1, title: `General`, section: section, count: 0 };
+          chapters.push(chapter);
+        }
+      }
+
+      function flush() {
+        if (!q) return;
+        const where = `Question ${q.label} (${q.chapterTitle})`;
+        if (q.options.length < 2) {
+          warnings.push(`${where}: needs at least 2 options (a. b. ...).`);
+        } else if (q.correct < 0) {
+          warnings.push(`${where}: no correct answer found. Add a line "Answer: b" or put ✅ after the correct option.`);
+        } else if (q.correct >= q.options.length) {
+          warnings.push(`${where}: the answer letter does not match any option.`);
+        } else {
+          let stemText = q.stem.trim();
+          const im = stemText.match(/^([\s\S]*?)[\s,;،]*\(?\s*image\s*:\s*["“”]?([^"“”)]+?)["“”]?\s*\)?\s*$/i);
+          if (im) {
+            stemText = im[1].trim();
+            im[2].split(`|`).map(x => x.trim()).filter(Boolean).forEach(x => q.images.push(x));
+          }
+          q.chapterRef.count++;
+          bank.push([q.chapterRef.id, q.chapterRef.count, stemText, q.options.map(o => o.trim()), q.correct, q.expl.trim(), q.images]);
+        }
+        q = null;
+      }
+
+      String(raw || ``).replace(/\r/g, ``).split(`\n`).forEach(line0 => {
+        const line = line0.trim();
+        if (!line || line.startsWith(`//`)) return;
+
+        let m = line.match(/^#(?!#)\s*(.+)$/) || line.match(/^section\s*:\s*(.+)$/i);
+        if (m) {
+          flush();
+          section = m[1].trim();
+          chapter = null;
+          return;
+        }
+        m = line.match(/^#{2,4}\s*(.+)$/) || line.match(/^chapter\s*:\s*(.+)$/i);
+        if (m) {
+          flush();
+          chapter = { id: chapters.length + 1, title: m[1].trim(), section: section, count: 0 };
+          chapters.push(chapter);
+          return;
+        }
+
+        if (q && !q.options.length) {
+          m = line.match(/^\(?\s*image\s*:\s*["“”]?([^"“”)]+?)["“”]?\s*\)?$/i);
+          if (m) {
+            m[1].split(`|`).map(x => x.trim()).filter(Boolean).forEach(x => q.images.push(x));
+            return;
+          }
+        }
+
+        if (q) {
+          m = line.match(/^(?:answer|ans|correct(?:\s+answer)?)\s*[:：=→\-–]*\s*\(?([a-eA-E])\)?(?![A-Za-z])\.?\s*([\s\S]*)$/i);
+          if (m && q.options.length) {
+            q.correct = letters.indexOf(m[1].toLowerCase());
+            const rest = m[2].replace(/^[:：\-–→\s]+/, ``).trim();
+            if (rest) q.expl += (q.expl ? ` ` : ``) + rest;
+            stage = `expl`;
+            return;
+          }
+          m = line.match(/^(?:explanation|expl|why|note)\s*[:：]\s*([\s\S]*)$/i);
+          if (m && q.options.length) {
+            q.expl += (q.expl ? ` ` : ``) + m[1].trim();
+            stage = `expl`;
+            return;
+          }
+        }
+
+        m = line.match(/^\(?([a-eA-E])[.)]\s+([\s\S]*)$/);
+        if (m && q) {
+          let text = m[2];
+          const mark = text.search(/✅|✔️|✔/);
+          if (mark >= 0) {
+            q.correct = q.options.length;
+            const after = text.slice(mark).replace(/^(✅|✔️|✔)\s*/, ``).trim();
+            text = text.slice(0, mark).trim();
+            if (after) q.expl += (q.expl ? ` ` : ``) + after;
+          }
+          q.options.push(text);
+          stage = `opt`;
+          return;
+        }
+
+        m = line.match(/^(?:Q\s*\d*\s*[:.\-)]|(\d+)\s*[-.)])\s+(\S[\s\S]*)$/i) || line.match(/^Q\s*\d*\s*:\s*(\S[\s\S]*)$/i);
+        if (m) {
+          flush();
+          ensureChapter();
+          q = { label: (m[1] || String(chapter.count + 1)), chapterRef: chapter, chapterTitle: chapter.title, stem: m[2] || m[1], options: [], correct: -1, expl: ``, images: [] };
+          if (!m[2]) q.label = String(chapter.count + 1);
+          stage = `stem`;
+          return;
+        }
+
+        if (!q) return;
+        if (stage === `stem`) q.stem += ` ` + line;
+        else if (stage === `opt`) q.options[q.options.length - 1] += ` ` + line;
+        else q.expl += ` ` + line;
+      });
+      flush();
+
+      if (!bank.length) {
+        warnings.push(`No valid questions were found. Check the format in STEP 3 (QUESTIONS_TEXT).`);
+        chapters.length = 0;
+        chapters.push({ id: 1, title: `No questions found`, count: 1 });
+        bank.push([1, 1, `No valid questions were found. Please check STEP 3 in the code.`, [`OK`, `OK`], 0, ``, []]);
+      }
+
+      const usedChapters = chapters.filter(c => bank.some(b => b[0] === c.id));
+      return {
+        meta: usedChapters.map((c, i) => ({ id: c.id, title: c.title, section: c.section || ``, short: c.section ? `${c.section} · ${c.title}` : `Ch ${i + 1} · ${c.title}` })),
+        bank,
+        warnings
+      };
+    }
+
+    const PARSED_DATA = parseQuestionText(QUESTIONS_TEXT);
+    const CHAPTER_META = PARSED_DATA.meta;
+    const RAW_BANK = PARSED_DATA.bank;
+    const DATA_WARNINGS = PARSED_DATA.warnings;
+
+    const LETTERS = [`a`, `b`, `c`, `d`, `e`, `f`];
+
+    let appState = {
+      selectedChapters: CHAPTER_META.map(c => c.id),
+      questionCount: 30,
+      perPage: 3,
+      shuffle: true,
+      mode: `exam`,
+      activeQuiz: null,
+      lastCompleted: null
+    };
+
+    let timerHandle = null;
+
+    function getChapterPool(chapters) {
+      return RAW_BANK.filter(item => chapters.includes(item[0]));
+    }
+
+    function getChapterLabel(chapId) {
+      const found = CHAPTER_META.find(c => c.id === chapId);
+      return found ? found.short : `Chapter ` + chapId;
+    }
+
+    function applyThemeLabel() {
+      const btn = document.getElementById(`themeToggle`);
+      if (!btn) return;
+      const dark = document.documentElement.getAttribute(`data-theme`) === `dark`;
+      btn.textContent = dark ? `Light theme` : `Dark theme`;
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute(`data-theme`) === `dark` ? `light` : `dark`;
+      document.documentElement.setAttribute(`data-theme`, next);
+      try { localStorage.setItem(`mcq_theme`, next); } catch (e) {}
+      applyThemeLabel();
+    }
+
+    const DHIKR_LIST = SIDEBAR_PHRASES.length ? SIDEBAR_PHRASES : [``];
+
+    function splitExplanation(raw) {
+      let text = String(raw || ``).trim();
+      const outer = text.match(/^\(([\s\S]*)\)$/);
+      if (outer) text = outer[1].trim();
+      const m = text.match(/^([\s\S]*?)[\s,;،]*\(?\s*image\s*:\s*["“”]?([^"“”)]+?)["“”]?\s*\)?\s*$/i);
+      if (!m) return { text, images: [] };
+      return { text: m[1].trim(), images: m[2].split(`|`).map(x => x.trim()).filter(Boolean) };
+    }
+
+    function escAttr(v) {
+      return String(v).replace(/&/g, `&amp;`).replace(/"/g, `&quot;`).replace(/</g, `&lt;`);
+    }
+
+    function explanationHtml(raw) {
+      const parts = splitExplanation(raw);
+      const textHtml = parts.text ? `<p dir="auto" style="margin:0; color:var(--on-surface);">${parts.text}</p>` : ``;
+      const mediaHtml = parts.images.map(n => `<div class="media-frame" data-media="${escAttr(n)}"></div>`).join(``);
+      return textHtml + mediaHtml;
+    }
+
+    const mediaFoundCache = {};
+
+    function tryMediaFile(file) {
+      return new Promise(resolve => {
+        const url = MEDIA_FOLDER + encodeURI(file);
+        if (/\.(mp4|webm|m4v|mov)$/i.test(file)) {
+          const v = document.createElement(`video`);
+          v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true;
+          v.playsInline = true; v.controls = false; v.preload = `auto`;
+          v.setAttribute(`muted`, ``); v.setAttribute(`playsinline`, ``);
+          v.onloadeddata = () => resolve(v);
+          v.onerror = () => resolve(null);
+          v.src = url;
+        } else {
+          const im = new Image();
+          im.alt = file; im.decoding = `async`;
+          im.onload = () => resolve(im);
+          im.onerror = () => resolve(null);
+          im.src = url;
+        }
+      });
+    }
+
+    async function loadMediaInto(el, name) {
+      const hasExt = /\.(jpe?g|png|gif|webp|avif|svg|mp4|webm|m4v|mov)$/i.test(name);
+      const list = mediaFoundCache[name] ? [mediaFoundCache[name]] : (hasExt ? [name] : MEDIA_EXTENSIONS.map(e => name + `.` + e));
+      for (const file of list) {
+        const node = await tryMediaFile(file);
+        if (node) {
+          mediaFoundCache[name] = file;
+          el.appendChild(node);
+          if (node.tagName === `VIDEO`) { const p = node.play(); if (p && p.catch) p.catch(() => {}); }
+          return;
+        }
+      }
+      el.hidden = true;
+    }
+
+    function activateMedia() {
+      document.querySelectorAll(`.media-frame[data-media]:not([data-state])`).forEach(el => {
+        el.dataset.state = `loading`;
+        loadMediaInto(el, el.dataset.media);
+      });
+    }
+
+    function pickResultMedia(quiz) {
+      if (quiz.resultMedia !== undefined) return quiz.resultMedia;
+      const total = quiz.items.length || 1;
+      const correct = quiz.items.filter(it => it.selectedIdx === it.correctIdx).length;
+      const key = correct === total ? `success` : (correct / total >= 0.6 ? `practice` : `tryagain`);
+      const list = RESULT_MEDIA[key] || [];
+      quiz.resultMedia = list.length ? list[Math.floor(Math.random() * list.length)] : ``;
+      return quiz.resultMedia;
+    }
+
+    function mountResultMedia(quiz) {
+      const box = document.getElementById(`resultMediaBox`);
+      if (!box) return;
+      const pick = pickResultMedia(quiz);
+      if (!pick) { box.innerHTML = ``; box.dataset.pick = ``; return; }
+      if (box.dataset.pick === pick && box.firstChild) return;
+      box.dataset.pick = pick;
+      box.innerHTML = `<div class="media-frame" data-media="${escAttr(pick)}"></div>`;
+    }
+
+    function applyTemplateSettings() {
+      document.title = QUIZ_TITLE + ` — Quiz Portal`;
+      const h1 = document.getElementById(`mainQuizTitle`);
+      if (h1) h1.textContent = QUIZ_TITLE;
+      const bas = document.getElementById(`basmalaBar`);
+      if (bas) { if (MENU_TOP_TEXT) bas.textContent = MENU_TOP_TEXT; else bas.remove(); }
+      const cmt = document.getElementById(`menuCommentBox`);
+      if (cmt && String(MENU_SIDEBAR_COMMENT || ``).trim()) {
+        cmt.textContent = String(MENU_SIDEBAR_COMMENT).trim();
+        cmt.classList.remove(`hidden`);
+      }
+      const box = document.getElementById(`dataWarnings`);
+      if (box && DATA_WARNINGS.length) {
+        box.innerHTML = `<strong>Please fix your questions (STEP 3 in the code):</strong><ul style="margin:var(--space-sm) 0 0 var(--space-lg);">` +
+          DATA_WARNINGS.map(w => `<li>${w.replace(/&/g, `&amp;`).replace(/</g, `&lt;`)}</li>`).join(``) + `</ul>`;
+        box.classList.remove(`hidden`);
+      }
+    }
+    document.addEventListener(`DOMContentLoaded`, applyTemplateSettings);
+
+    new MutationObserver(() => activateMedia()).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener(`DOMContentLoaded`, activateMedia);
+
+    function secondsPerQuestion(mode) {
+      return mode === `exam` ? EXAM_SECONDS_PER_QUESTION : PRACTICE_SECONDS_PER_QUESTION;
+    }
+
+    function formatClock(totalSeconds) {
+      const sec = Math.max(0, Math.floor(totalSeconds));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, `0`) + `:` + String(s).padStart(2, `0`);
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    async function persistState() {
+      try {
+        localStorage.setItem(`mcq_app_state`, JSON.stringify({
+          selectedChapters: appState.selectedChapters,
+          questionCount: appState.questionCount,
+          perPage: appState.perPage,
+          shuffle: appState.shuffle,
+          mode: appState.mode,
+          activeQuiz: appState.activeQuiz,
+          lastCompleted: appState.lastCompleted
+        }));
+      } catch (err) {
+        console.warn(`State save skipped:`, err);
+      }
+    }
+
+    function renderChapterGrid() {
+      const grid = document.getElementById(`chapterGrid`);
+      if (!grid) return;
+      const tile = ch => {
+        const count = RAW_BANK.filter(q => q[0] === ch.id).length;
+        const checked = appState.selectedChapters.includes(ch.id);
+        return `
+          <label class="chapter-tile ${checked ? `selected` : ``}">
+            <input type="checkbox" ${checked ? `checked` : ``} onchange="toggleChapter(${ch.id}, this.checked)">
+            <span>
+              <span class="chapter-title">${ch.title}</span>
+              <span class="chapter-meta">${count} MCQs</span>
+            </span>
+          </label>
+        `;
+      };
+      const sections = [...new Set(CHAPTER_META.map(c => c.section || ``))];
+      const hasSections = sections.some(Boolean);
+      grid.innerHTML = sections.map((sec, si) => {
+        const chaps = CHAPTER_META.filter(c => (c.section || ``) === sec);
+        const head = (hasSections && sec) ? `
+          <div class="section-head">
+            <strong class="section-head-title" dir="auto">${sec}</strong>
+            <span style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="selectSection(${si}, true)">Select section</button>
+              <button type="button" class="btn btn-subtle btn-sm" onclick="selectSection(${si}, false)">Clear</button>
+            </span>
+          </div>` : ``;
+        return `<div class="section-block">${head}<div class="chapter-grid">${chaps.map(tile).join(``)}</div></div>`;
+      }).join(``);
+      updatePoolControls();
+    }
+
+    function toggleChapter(chapId, isChecked) {
+      if (isChecked) {
+        if (!appState.selectedChapters.includes(chapId)) appState.selectedChapters.push(chapId);
+      } else {
+        appState.selectedChapters = appState.selectedChapters.filter(id => id !== chapId);
+      }
+      renderChapterGrid();
+      persistState();
+    }
+
+    function selectSection(sectionIndex, selectIt) {
+      const sections = [...new Set(CHAPTER_META.map(c => c.section || ``))];
+      const ids = CHAPTER_META.filter(c => (c.section || ``) === sections[sectionIndex]).map(c => c.id);
+      const rest = appState.selectedChapters.filter(id => !ids.includes(id));
+      appState.selectedChapters = selectIt ? rest.concat(ids) : rest;
+      renderChapterGrid();
+      persistState();
+    }
+
+    function selectAllChapters(selectAll) {
+      appState.selectedChapters = selectAll ? CHAPTER_META.map(c => c.id) : [];
+      renderChapterGrid();
+      persistState();
+    }
+
+    function updatePoolControls() {
+      const pool = getChapterPool(appState.selectedChapters);
+      const maxCount = pool.length;
+      const poolEl = document.getElementById(`selectedPoolCount`);
+      const maxEl = document.getElementById(`maxPoolLabel`);
+      const numEl = document.getElementById(`questionCountInput`);
+      const sliderEl = document.getElementById(`questionCountSlider`);
+      const startBtn = document.getElementById(`startQuizBtn`);
+      const valMsg = document.getElementById(`configValidationMsg`);
+
+      if (poolEl) poolEl.textContent = `${maxCount} MCQs`;
+      if (maxEl) maxEl.textContent = String(maxCount);
+
+      if (maxCount === 0) {
+        if (numEl) { numEl.value = 0; numEl.max = 0; numEl.min = 0; }
+        if (sliderEl) { sliderEl.value = 0; sliderEl.max = 0; sliderEl.min = 0; }
+        if (startBtn) startBtn.disabled = true;
+        if (valMsg) valMsg.classList.remove(`hidden`);
+        updateTimeBadge(0);
+        return;
+      }
+
+      if (valMsg) valMsg.classList.add(`hidden`);
+      if (startBtn) startBtn.disabled = false;
+      if (appState.questionCount < 1 || appState.questionCount > maxCount) {
+        appState.questionCount = Math.min(30, maxCount);
+      }
+      if (numEl) {
+        numEl.min = 1;
+        numEl.max = maxCount;
+        numEl.value = appState.questionCount;
+      }
+      if (sliderEl) {
+        sliderEl.min = 1;
+        sliderEl.max = maxCount;
+        sliderEl.value = appState.questionCount;
+      }
+      updateTimeBadge(appState.questionCount);
+    }
+
+    function updateTimeBadge(qCount) {
+      const el = document.getElementById(`timeAllocLabel`);
+      if (el) el.textContent = formatClock(qCount * secondsPerQuestion(appState.mode));
+      const perQ = document.getElementById(`perQuestionLabel`);
+      if (perQ) { const sec = secondsPerQuestion(appState.mode); perQ.textContent = (sec % 60 === 0 ? (sec / 60) + ` min` : sec + ` sec`) + ` per question`; }
+    }
+
+    function syncCountFromSlider(val) {
+      const maxCount = getChapterPool(appState.selectedChapters).length;
+      const n = Math.max(1, Math.min(maxCount, parseInt(val, 10) || 1));
+      appState.questionCount = n;
+      const numEl = document.getElementById(`questionCountInput`);
+      if (numEl) numEl.value = n;
+      updateTimeBadge(n);
+      persistState();
+    }
+
+    function syncCountFromNumber(val) {
+      const maxCount = getChapterPool(appState.selectedChapters).length;
+      if (maxCount === 0) return;
+      const n = Math.max(1, Math.min(maxCount, parseInt(val, 10) || 1));
+      appState.questionCount = n;
+      const sliderEl = document.getElementById(`questionCountSlider`);
+      if (sliderEl) sliderEl.value = n;
+      updateTimeBadge(n);
+      persistState();
+    }
+
+    function setPresetCount(val) {
+      const maxCount = getChapterPool(appState.selectedChapters).length;
+      if (maxCount === 0) return;
+      const target = val === `max` ? maxCount : Math.min(maxCount, val);
+      appState.questionCount = target;
+      const numEl = document.getElementById(`questionCountInput`);
+      const sliderEl = document.getElementById(`questionCountSlider`);
+      if (numEl) numEl.value = target;
+      if (sliderEl) sliderEl.value = target;
+      updateTimeBadge(target);
+      persistState();
+    }
+
+    function updateModeCards() {
+      const selected = document.querySelector(`input[name="quizMode"]:checked`);
+      const modeVal = selected ? selected.value : `exam`;
+      appState.mode = modeVal;
+      const examCard = document.getElementById(`modeCardExam`);
+      const pracCard = document.getElementById(`modeCardPractice`);
+      if (examCard) examCard.classList.toggle(`selected`, modeVal === `exam`);
+      if (pracCard) pracCard.classList.toggle(`selected`, modeVal === `practice`);
+      updateTimeBadge(appState.questionCount);
+      persistState();
+    }
+
+    function showView(viewId) {
+      const bas = document.getElementById(`basmalaBar`);
+      if (bas) bas.classList.toggle(`hidden`, viewId !== `viewConfig`);
+      [`viewConfig`, `viewQuiz`, `viewSummary`, `viewResults`].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle(`hidden`, id !== viewId);
+      });
+      const activeControls = document.getElementById(`headerActiveControls`);
+      if (activeControls) {
+        activeControls.classList.toggle(`hidden`, viewId === `viewConfig` || viewId === `viewResults`);
+      }
+      updateHeaderForMode();
+      window.scrollTo({ top: 0, behavior: `auto` });
+      refreshIcons();
+    }
+
+    function updateHeaderForMode() {
+      const quiz = appState.activeQuiz;
+      const breadcrumbTopic = document.getElementById(`breadcrumbTopic`);
+      const titleEl = document.getElementById(`mainQuizTitle`);
+      const pillEl = document.getElementById(`headerModePill`);
+      const finishBtn = document.getElementById(`headerFinishBtn`);
+      const dhikrEl = document.getElementById(`dhikrBox`);
+      if (quiz && dhikrEl) {
+        if (!quiz.dhikr) quiz.dhikr = DHIKR_LIST[Math.floor(Math.random() * DHIKR_LIST.length)];
+        dhikrEl.textContent = quiz.dhikr;
+        dhikrEl.style.display = quiz.dhikr ? `` : `none`;
+      }
+
+      if (!quiz || quiz.completed) {
+        if (breadcrumbTopic) breadcrumbTopic.textContent = `Question Bank`;
+        if (titleEl) titleEl.textContent = QUIZ_TITLE;
+        return;
+      }
+
+      if (quiz.mode === `exam`) {
+        // Strict Exam Mode rule: hide chapter/topic titles completely
+        if (breadcrumbTopic) breadcrumbTopic.textContent = `Timed Clinical Examination`;
+        if (titleEl) titleEl.textContent = QUIZ_TITLE;
+        if (pillEl) {
+          pillEl.textContent = `Exam Mode`;
+          pillEl.setAttribute(`data-mode`, `exam`);
+        }
+      } else if (quiz.mode === `mistake`) {
+        if (breadcrumbTopic) breadcrumbTopic.textContent = `Targeted Remediation`;
+        if (titleEl) titleEl.textContent = `Re-solving Mistaken Questions`;
+        if (pillEl) {
+          pillEl.textContent = `Mistake Retake`;
+          pillEl.setAttribute(`data-mode`, `mistake`);
+        }
+      } else {
+        if (breadcrumbTopic) breadcrumbTopic.textContent = `Guided Practice`;
+        if (titleEl) titleEl.textContent = QUIZ_TITLE;
+        if (pillEl) {
+          pillEl.textContent = `Practice Mode`;
+          pillEl.setAttribute(`data-mode`, `practice`);
+        }
+      }
+      if (finishBtn) {
+        finishBtn.classList.toggle(`hidden`, quiz.completed);
+      }
+    }
+
+    function startQuizAttempt() {
+      const pool = getChapterPool(appState.selectedChapters);
+      if (pool.length === 0) return;
+
+      const perPageSel = document.getElementById(`perPageSelect`);
+      const shuffleChk = document.getElementById(`shuffleCheckbox`);
+      appState.perPage = perPageSel ? parseInt(perPageSel.value, 10) || 3 : 3;
+      appState.shuffle = shuffleChk ? shuffleChk.checked : true;
+
+      const chosen = appState.shuffle ? shuffleArray(pool) : pool.slice();
+      const selectedItems = chosen.slice(0, Math.min(appState.questionCount, chosen.length));
+
+      launchQuizSession(selectedItems, appState.mode);
+    }
+
+    function launchQuizSession(rawItems, mode) {
+      const totalSeconds = rawItems.length * secondsPerQuestion(mode);
+      appState.activeQuiz = {
+        dhikr: DHIKR_LIST[Math.floor(Math.random() * DHIKR_LIST.length)],
+        mode: mode,
+        perPage: appState.perPage || 3,
+        currentPage: 0,
+        startedAt: new Date().toISOString(),
+        completedAt: null,
+        totalSeconds: totalSeconds,
+        remainingSeconds: totalSeconds,
+        completed: false,
+        reviewFilter: `all`,
+        items: rawItems.map(r => ({
+          chapter: r[0],
+          num: r[1],
+          stem: r[2],
+          options: r[3],
+          correctIdx: r[4],
+          explanation: r[5],
+          images: r[6] || [],
+          selectedIdx: null,
+          flagged: false,
+          locked: false
+        }))
+      };
+
+      const resumeBanner = document.getElementById(`resumeBanner`);
+      if (resumeBanner) resumeBanner.classList.add(`hidden`);
+
+      startTimer();
+      showView(`viewQuiz`);
+      renderActivePage();
+      persistState();
+    }
+
+    function startTimer() {
+      stopTimer();
+      updateTimerDisplay();
+      timerHandle = setInterval(() => {
+        if (!appState.activeQuiz || appState.activeQuiz.completed) {
+          stopTimer();
+          return;
+        }
+        appState.activeQuiz.remainingSeconds = Math.max(0, appState.activeQuiz.remainingSeconds - 1);
+        updateTimerDisplay();
+        if (appState.activeQuiz.remainingSeconds % 10 === 0) {
+          persistState();
+        }
+        if (appState.activeQuiz.remainingSeconds <= 0) {
+          stopTimer();
+          finalizeAndGradeQuiz(true);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const quiz = appState.activeQuiz;
+      const disp = document.getElementById(`timerDisplay`);
+      const box = document.getElementById(`headerTimerBox`);
+      if (!quiz || !disp) return;
+      disp.textContent = formatClock(quiz.remainingSeconds);
+      if (box) {
+        box.setAttribute(`data-urgent`, quiz.remainingSeconds <= 120 ? `true` : `false`);
+      }
+    }
+
+    function renderActivePage() {
+      const quiz = appState.activeQuiz;
+      if (!quiz) return;
+
+      const total = quiz.items.length;
+      const totalPages = Math.max(1, Math.ceil(total / quiz.perPage));
+      if (quiz.currentPage >= totalPages) quiz.currentPage = totalPages - 1;
+      if (quiz.currentPage < 0) quiz.currentPage = 0;
+
+      const startIdx = quiz.currentPage * quiz.perPage;
+      const endIdx = Math.min(total, startIdx + quiz.perPage);
+
+      const listEl = document.getElementById(`turnQuestionsList`);
+      if (listEl) {
+        let html = ``;
+        for (let i = startIdx; i < endIdx; i++) {
+          html += buildQuestionCardHtml(i, quiz.items[i], false);
+        }
+        listEl.innerHTML = html;
+      }
+
+      const prevBtn = document.getElementById(`prevPageBtn`);
+      const nextBtn = document.getElementById(`nextPageBtn`);
+      const finishPageBtn = document.getElementById(`summaryFinishPageBtn`);
+      const pageInd = document.getElementById(`pageIndicatorText`);
+      const pageRange = document.getElementById(`pageRangeText`);
+
+      if (prevBtn) prevBtn.disabled = quiz.currentPage === 0;
+      const isLastPage = quiz.currentPage === totalPages - 1;
+      if (nextBtn) nextBtn.classList.toggle(`hidden`, isLastPage);
+      if (finishPageBtn) finishPageBtn.classList.toggle(`hidden`, !isLastPage);
+      if (pageInd) pageInd.textContent = `Page ${quiz.currentPage + 1} of ${totalPages}`;
+      if (pageRange) pageRange.textContent = `Questions ${startIdx + 1}–${endIdx} of ${total}`;
+
+      renderQuizNavGrid();
+      refreshIcons();
+    }
+
+    function buildQuestionCardHtml(idx, item, isReviewMode) {
+      const quiz = appState.activeQuiz;
+      const isPractice = quiz.mode === `practice` || quiz.mode === `mistake`;
+      const showFeedback = isReviewMode || (isPractice && item.locked);
+      const showChapterTag = isReviewMode || quiz.mode !== `exam`;
+
+      let statusText = `Not yet answered`;
+      let statusState = `unanswered`;
+      if (showFeedback) {
+        if (item.selectedIdx === item.correctIdx) {
+          statusText = `Correct`;
+          statusState = `correct`;
+        } else if (item.selectedIdx === null) {
+          statusText = `Not answered`;
+          statusState = `incorrect`;
+        } else {
+          statusText = `Incorrect`;
+          statusState = `incorrect`;
+        }
+      } else if (item.selectedIdx !== null) {
+        statusText = `Answer saved`;
+        statusState = `answered`;
+      }
+
+      const markText = showFeedback
+        ? (item.selectedIdx === item.correctIdx ? `Mark 1.00 out of 1.00` : `Mark 0.00 out of 1.00`)
+        : `Marked out of 1.00`;
+
+      const optionsHtml = item.options.map((optText, oIdx) => {
+        const isSelected = item.selectedIdx === oIdx;
+        const isCorrectOpt = item.correctIdx === oIdx;
+        let cls = `option-row`;
+        let statusIcon = ``;
+
+        if (showFeedback) {
+          if (isCorrectOpt) {
+            cls += ` is-correct`;
+            statusIcon = `<span class="option-status-icon" style="color:var(--tertiary);"><i data-lucide="check-circle-2" aria-hidden="true" style="width:18px;height:18px;"></i></span>`;
+          } else if (isSelected && !isCorrectOpt) {
+            cls += ` is-wrong`;
+            statusIcon = `<span class="option-status-icon" style="color:var(--error);"><i data-lucide="x-circle" aria-hidden="true" style="width:18px;height:18px;"></i></span>`;
+          }
+        } else if (isSelected) {
+          cls += ` is-selected`;
+        }
+
+        const disabledAttr = (isReviewMode || item.locked) ? `disabled` : ``;
+        return `
+          <button type="button" class="${cls}" ${disabledAttr} onclick="selectOption(${idx}, ${oIdx})">
+            <span class="option-radio" aria-hidden="true"></span>
+            <span class="option-letter">${LETTERS[oIdx]}.</span>
+            <span class="option-text" dir="auto">${optText}</span>
+            ${statusIcon}
+          </button>
+        `;
+      }).join(``);
+
+      let clearHtml = ``;
+      if (!isReviewMode && !item.locked && item.selectedIdx !== null) {
+        clearHtml = `<button type="button" class="clear-choice-btn" onclick="clearOption(${idx})">Clear my choice</button>`;
+      }
+
+      let outcomeHtml = ``;
+      if (showFeedback) {
+        const isRight = item.selectedIdx === item.correctIdx;
+        const correctLetter = LETTERS[item.correctIdx];
+        const correctText = item.options[item.correctIdx];
+        outcomeHtml = `
+          <div class="outcome-box" data-result="${isRight ? `correct` : `incorrect`}">
+            <p class="outcome-title">
+              <i data-lucide="${isRight ? `check` : `x`}" aria-hidden="true" style="width:18px;height:18px;"></i>
+              <span>${isRight ? `Your answer is correct.` : `Your answer is incorrect.`}</span>
+            </p>
+            <p style="margin:0 0 6px 0;"><strong>Correct answer:</strong> ${correctLetter}. ${correctText}</p>
+            ${explanationHtml(item.explanation)}
+          </div>
+        `;
+      }
+
+      return `
+        <article class="moodle-q-card" id="q-card-${idx}">
+          <div class="q-info-block">
+            <h3 class="q-number-heading">Question <span>${idx + 1}</span></h3>
+            <div class="q-meta-line q-meta-status" data-state="${statusState}">${statusText}</div>
+            <div class="q-meta-line">${markText}</div>
+            <button type="button" class="flag-btn" aria-pressed="${item.flagged ? `true` : `false`}" onclick="toggleFlag(${idx})">
+              <i data-lucide="flag" aria-hidden="true" style="width:15px;height:15px;"></i>
+              <span>${item.flagged ? `Remove flag` : `Flag question`}</span>
+            </button>
+          </div>
+          <div class="q-content-block">
+            ${showChapterTag ? `<span class="q-chapter-tag">${getChapterLabel(item.chapter)} · Q${item.num}</span>` : ``}
+            <p class="q-stem" dir="auto">${item.stem}</p>
+            ${(item.images || []).map(n => `<div class="media-frame" data-media="${escAttr(n)}"></div>`).join(``)}
+            <p class="q-prompt-hint">Select one:</p>
+            <div class="options-list">${optionsHtml}</div>
+            ${clearHtml}
+            ${outcomeHtml}
+          </div>
+        </article>
+      `;
+    }
+
+    function selectOption(qIdx, optIdx) {
+      const quiz = appState.activeQuiz;
+      if (!quiz || quiz.completed) return;
+      const item = quiz.items[qIdx];
+      if (!item || item.locked) return;
+
+      item.selectedIdx = optIdx;
+      if (quiz.mode === `practice` || quiz.mode === `mistake`) {
+        item.locked = true;
+      }
+
+      renderActivePage();
+      persistState();
+    }
+
+    function clearOption(qIdx) {
+      const quiz = appState.activeQuiz;
+      if (!quiz || quiz.completed) return;
+      const item = quiz.items[qIdx];
+      if (!item || item.locked) return;
+
+      item.selectedIdx = null;
+      renderActivePage();
+      persistState();
+    }
+
+    function toggleFlag(qIdx) {
+      const quiz = appState.activeQuiz;
+      if (!quiz) return;
+      const item = quiz.items[qIdx];
+      if (!item) return;
+
+      item.flagged = !item.flagged;
+      if (quiz.completed) {
+        renderReviewScreen();
+      } else {
+        renderActivePage();
+        if (!document.getElementById(`viewSummary`).classList.contains(`hidden`)) {
+          renderSummaryTable();
+        }
+      }
+      persistState();
+    }
+
+    function renderQuizNavGrid() {
+      const quiz = appState.activeQuiz;
+      const grid = document.getElementById(`quizNavGrid`);
+      if (!quiz || !grid) return;
+
+      const startIdx = quiz.currentPage * quiz.perPage;
+      const endIdx = startIdx + quiz.perPage;
+      let answeredCount = 0;
+      let flaggedCount = 0;
+
+      grid.innerHTML = quiz.items.map((item, idx) => {
+        if (item.selectedIdx !== null) answeredCount++;
+        if (item.flagged) flaggedCount++;
+
+        const isCurrent = idx >= startIdx && idx < endIdx;
+        let cls = `qn-tile`;
+        if (isCurrent) cls += ` is-current`;
+        if (item.flagged) cls += ` is-flagged`;
+
+        let statusMark = ``;
+        if ((quiz.mode === `practice` || quiz.mode === `mistake`) && item.locked) {
+          const isRight = item.selectedIdx === item.correctIdx;
+          cls += isRight ? ` is-correct` : ` is-incorrect`;
+          statusMark = isRight ? `✓` : `✕`;
+        } else if (item.selectedIdx !== null) {
+          cls += ` is-saved`;
+        }
+
+        return `
+          <button type="button" class="${cls}" onclick="jumpToQuestion(${idx})" title="Question ${idx + 1}${item.flagged ? ` (Flagged)` : ``}">
+            <span>${idx + 1}</span>
+            <span class="qn-tile-status">${statusMark}</span>
+          </button>
+        `;
+      }).join(``);
+
+      const ansEl = document.getElementById(`navAnsweredCount`);
+      const flagEl = document.getElementById(`navFlaggedCount`);
+      const totalEl = document.getElementById(`navTotalBadge`);
+      if (ansEl) ansEl.textContent = String(answeredCount);
+      if (flagEl) flagEl.textContent = String(flaggedCount);
+      if (totalEl) totalEl.textContent = `${answeredCount} / ${quiz.items.length}`;
+    }
+
+    function jumpToQuestion(qIdx) {
+      const quiz = appState.activeQuiz;
+      if (!quiz) return;
+      quiz.currentPage = Math.floor(qIdx / quiz.perPage);
+      showView(`viewQuiz`);
+      renderActivePage();
+      const target = document.getElementById(`q-card-${qIdx}`);
+      if (target) {
+        target.scrollIntoView({ behavior: `auto`, block: `start` });
+      }
+      persistState();
+    }
+
+    function changePage(delta) {
+      const quiz = appState.activeQuiz;
+      if (!quiz) return;
+      const totalPages = Math.max(1, Math.ceil(quiz.items.length / quiz.perPage));
+      quiz.currentPage = Math.max(0, Math.min(totalPages - 1, quiz.currentPage + delta));
+      renderActivePage();
+      window.scrollTo({ top: 0, behavior: `auto` });
+      persistState();
+    }
+
+    function openAttemptSummary() {
+      if (!appState.activeQuiz) return;
+      const confirmNotice = document.getElementById(`submitConfirmNotice`);
+      const submitBtn = document.getElementById(`finalSubmitBtn`);
+      if (confirmNotice) confirmNotice.classList.add(`hidden`);
+      if (submitBtn) {
+        submitBtn.dataset.armed = `false`;
+        submitBtn.textContent = `Submit all and finish`;
+      }
+      renderSummaryTable();
+      showView(`viewSummary`);
+    }
+
+    function renderSummaryTable() {
+      const quiz = appState.activeQuiz;
+      const tbody = document.getElementById(`summaryTableBody`);
+      if (!quiz || !tbody) return;
+
+      let saved = 0;
+      let unanswered = 0;
+      let flagged = 0;
+
+      tbody.innerHTML = quiz.items.map((item, idx) => {
+        const isSaved = item.selectedIdx !== null;
+        if (isSaved) saved++; else unanswered++;
+        if (item.flagged) flagged++;
+
+        return `
+          <tr>
+            <td><button type="button" class="summary-q-link" onclick="jumpToQuestion(${idx})">Question ${idx + 1}</button></td>
+            <td style="font-weight:${isSaved ? `700` : `400`}; color:${isSaved ? `var(--secondary)` : `var(--on-surface-variant)`};">
+              ${isSaved ? `Answer saved` : `Not yet answered`}
+            </td>
+            <td>${item.flagged ? `<span style="color:var(--error); font-weight:700;">Flagged</span>` : `—`}</td>
+            <td><button type="button" class="btn btn-subtle btn-sm" onclick="jumpToQuestion(${idx})">Go to question</button></td>
+          </tr>
+        `;
+      }).join(``);
+
+      const sNum = document.getElementById(`summarySavedNum`);
+      const uNum = document.getElementById(`summaryUnansweredNum`);
+      const fNum = document.getElementById(`summaryFlaggedNum`);
+      if (sNum) sNum.textContent = String(saved);
+      if (uNum) uNum.textContent = String(unanswered);
+      if (fNum) fNum.textContent = String(flagged);
+    }
+
+    function returnToAttempt() {
+      showView(`viewQuiz`);
+      renderActivePage();
+    }
+
+    function handleFinalSubmit(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirm: Submit all and finish`;
+        const notice = document.getElementById(`submitConfirmNotice`);
+        if (notice) notice.classList.remove(`hidden`);
+        return;
+      }
+      finalizeAndGradeQuiz(false);
+    }
+
+    function finalizeAndGradeQuiz(timedOut) {
+      const quiz = appState.activeQuiz;
+      if (!quiz) return;
+      stopTimer();
+      quiz.completed = true;
+      quiz.completedAt = new Date().toISOString();
+      quiz.timedOut = Boolean(timedOut);
+
+      let correct = 0;
+      quiz.items.forEach(it => {
+        if (it.selectedIdx === it.correctIdx) correct++;
+      });
+
+      const pct = Math.round((correct / quiz.items.length) * 100);
+      appState.lastCompleted = {
+        correct,
+        total: quiz.items.length,
+        pct,
+        date: quiz.completedAt
+      };
+
+      showView(`viewResults`);
+      renderReviewScreen();
+      persistState();
+    }
+
+    function setReviewFilter(filterType) {
+      if (!appState.activeQuiz) return;
+      appState.activeQuiz.reviewFilter = filterType;
+      document.querySelectorAll(`.filter-pill`).forEach(btn => {
+        btn.classList.toggle(`active`, btn.dataset.filter === filterType);
+      });
+      renderReviewList();
+    }
+
+    function renderReviewScreen() {
+      const quiz = appState.activeQuiz;
+      if (!quiz) return;
+      mountResultMedia(quiz);
+
+      const total = quiz.items.length;
+      let correct = 0;
+      let incorrect = 0;
+      let flagged = 0;
+      const chapStats = {};
+
+      quiz.items.forEach(item => {
+        const isRight = item.selectedIdx === item.correctIdx;
+        if (isRight) correct++; else incorrect++;
+        if (item.flagged) flagged++;
+
+        if (!chapStats[item.chapter]) chapStats[item.chapter] = { correct: 0, total: 0 };
+        chapStats[item.chapter].total++;
+        if (isRight) chapStats[item.chapter].correct++;
+      });
+
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const elapsed = quiz.totalSeconds - quiz.remainingSeconds;
+
+      const stateChip = document.getElementById(`resultStateChip`);
+      const tsText = document.getElementById(`resultTimestampText`);
+      const marksVal = document.getElementById(`resMarksValue`);
+      const gradeVal = document.getElementById(`resGradeValue`);
+      const timeVal = document.getElementById(`resTimeValue`);
+      const flagVal = document.getElementById(`resFlaggedValue`);
+      const kpiGradeCard = document.getElementById(`kpiGradeCard`);
+
+      if (stateChip) stateChip.textContent = quiz.timedOut ? `Time Expired — Submitted` : `Finished`;
+      if (tsText) tsText.textContent = `Completed ${new Date(quiz.completedAt).toLocaleString(`en-GB`)} · ${total} questions evaluated`;
+      if (marksVal) marksVal.textContent = `${correct.toFixed(2)} / ${total.toFixed(2)}`;
+      if (gradeVal) gradeVal.textContent = `${pct}%`;
+      if (timeVal) timeVal.textContent = formatClock(elapsed);
+      if (flagVal) flagVal.textContent = String(flagged);
+      if (kpiGradeCard) {
+        kpiGradeCard.setAttribute(`data-status`, pct >= 70 ? `ok` : (pct >= 50 ? `warn` : `alert`));
+      }
+
+      const fAll = document.getElementById(`fCountAll`);
+      const fInc = document.getElementById(`fCountInc`);
+      const fCor = document.getElementById(`fCountCor`);
+      const fFlag = document.getElementById(`fCountFlag`);
+      if (fAll) fAll.textContent = String(total);
+      if (fInc) fInc.textContent = String(incorrect);
+      if (fCor) fCor.textContent = String(correct);
+      if (fFlag) fFlag.textContent = String(flagged);
+
+      const mistakeBadge = document.getElementById(`mistakeCountBadge`);
+      const mistakeBtn = document.getElementById(`resolveMistakesBtn`);
+      const sideMistakeBtn = document.getElementById(`sidebarMistakeBtn`);
+      if (mistakeBadge) mistakeBadge.textContent = String(incorrect);
+      if (mistakeBtn) mistakeBtn.disabled = incorrect === 0;
+      if (sideMistakeBtn) sideMistakeBtn.disabled = incorrect === 0;
+
+      const chapGrid = document.getElementById(`chapterBreakdownGrid`);
+      if (chapGrid) {
+        chapGrid.innerHTML = Object.keys(chapStats).sort((a, b) => Number(a) - Number(b)).map(cid => {
+          const st = chapStats[cid];
+          const cpct = Math.round((st.correct / st.total) * 100);
+          const barCls = cpct >= 70 ? `good` : (cpct >= 50 ? `warn` : `poor`);
+          return `
+            <div class="status-card" style="padding:var(--space-sm) var(--space-md);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <strong style="font-family:var(--font-headline); font-size:0.875rem;">${getChapterLabel(Number(cid))}</strong>
+                <span style="font-weight:800; font-size:0.875rem;">${st.correct}/${st.total} (${cpct}%)</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill ${barCls}" style="width:${cpct}%;"></div></div>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      renderReviewNavGrid();
+      setReviewFilter(quiz.reviewFilter || `all`);
+    }
+
+    function renderReviewNavGrid() {
+      const quiz = appState.activeQuiz;
+      const grid = document.getElementById(`reviewNavGrid`);
+      if (!quiz || !grid) return;
+
+      grid.innerHTML = quiz.items.map((item, idx) => {
+        const isRight = item.selectedIdx === item.correctIdx;
+        let cls = `qn-tile ` + (isRight ? `is-correct` : `is-incorrect`);
+        if (item.flagged) cls += ` is-flagged`;
+        return `
+          <button type="button" class="${cls}" onclick="scrollToReviewCard(${idx})">
+            <span>${idx + 1}</span>
+            <span class="qn-tile-status">${isRight ? `✓` : `✕`}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function scrollToReviewCard(idx) {
+      let el = document.getElementById(`q-card-${idx}`);
+      if (!el) {
+        setReviewFilter(`all`);
+        el = document.getElementById(`q-card-${idx}`);
+      }
+      if (el) el.scrollIntoView({ behavior: `auto`, block: `start` });
+    }
+
+    function renderReviewList() {
+      const quiz = appState.activeQuiz;
+      const container = document.getElementById(`reviewQuestionsList`);
+      if (!quiz || !container) return;
+
+      const filter = quiz.reviewFilter || `all`;
+      const indices = [];
+      quiz.items.forEach((item, idx) => {
+        const isRight = item.selectedIdx === item.correctIdx;
+        if (filter === `all`) indices.push(idx);
+        else if (filter === `correct` && isRight) indices.push(idx);
+        else if (filter === `incorrect` && !isRight) indices.push(idx);
+        else if (filter === `flagged` && item.flagged) indices.push(idx);
+      });
+
+      if (indices.length === 0) {
+        container.innerHTML = `
+          <div class="panel" style="text-align:center; padding:var(--space-xl);">
+            <strong style="font-family:var(--font-headline); display:block; margin-bottom:4px;">No questions match this filter</strong>
+            <span style="color:var(--on-surface-variant);">Try switching to "All" to view the complete attempt review.</span>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = indices.map(i => buildQuestionCardHtml(i, quiz.items[i], true)).join(``);
+      refreshIcons();
+    }
+
+    function startMistakeRetake() {
+      const quiz = appState.activeQuiz;
+      if (!quiz) return;
+      const mistaken = quiz.items
+        .filter(item => item.selectedIdx !== item.correctIdx)
+        .map(item => [item.chapter, item.num, item.stem, item.options, item.correctIdx, item.explanation]);
+
+      if (mistaken.length === 0) return;
+      launchQuizSession(mistaken, `mistake`);
+    }
+
+    function retrySameConfig() {
+      startQuizAttempt();
+    }
+
+    function goToStartMenu() {
+      stopTimer();
+      showView(`viewConfig`);
+      updateLastScoreCard();
+    }
+
+    function handleInlineExit(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirm exit to menu`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Exit to Start Menu`;
+      stopTimer();
+      showView(`viewConfig`);
+      updateResumeBanner();
+    }
+
+    function updateResumeBanner() {
+      const banner = document.getElementById(`resumeBanner`);
+      const text = document.getElementById(`resumeBannerText`);
+      const quiz = appState.activeQuiz;
+      if (!banner) return;
+      if (quiz && !quiz.completed) {
+        const answered = quiz.items.filter(i => i.selectedIdx !== null).length;
+        if (text) text.textContent = `${quiz.mode === `exam` ? `Exam Mode` : `Practice Mode`} · ${answered} of ${quiz.items.length} answered · ${formatClock(quiz.remainingSeconds)} remaining.`;
+        banner.classList.remove(`hidden`);
+      } else {
+        banner.classList.add(`hidden`);
+      }
+    }
+
+    function resumeSavedAttempt() {
+      if (!appState.activeQuiz || appState.activeQuiz.completed) return;
+      startTimer();
+      showView(`viewQuiz`);
+      renderActivePage();
+    }
+
+    function discardSavedAttempt() {
+      stopTimer();
+      appState.activeQuiz = null;
+      updateResumeBanner();
+      persistState();
+    }
+
+    function updateLastScoreCard() {
+      const card = document.getElementById(`lastScoreSummary`);
+      const text = document.getElementById(`lastScoreText`);
+      if (!card || !text) return;
+      if (appState.lastCompleted) {
+        const lc = appState.lastCompleted;
+        text.textContent = `${lc.correct} / ${lc.total} (${lc.pct}%) on ${new Date(lc.date).toLocaleDateString(`en-GB`)}`;
+        card.classList.remove(`hidden`);
+      } else {
+        card.classList.add(`hidden`);
+      }
+    }
+
+    function exportResultsCsv() {
+      const quiz = appState.activeQuiz;
+      if (!quiz) return;
+      const rows = [[`Question #`, `Chapter`, `Bank Q#`, `Status`, `Flagged`, `Your Choice`, `Correct Answer`]];
+      quiz.items.forEach((it, idx) => {
+        const isRight = it.selectedIdx === it.correctIdx;
+        const yours = it.selectedIdx !== null ? LETTERS[it.selectedIdx].toUpperCase() : `Unanswered`;
+        const corr = LETTERS[it.correctIdx].toUpperCase();
+        rows.push([
+          idx + 1,
+          getChapterLabel(it.chapter),
+          it.num,
+          isRight ? `Correct` : `Incorrect`,
+          it.flagged ? `Yes` : `No`,
+          yours,
+          corr
+        ]);
+      });
+      const csv = rows.map(r => r.map(v => `"` + String(v).replace(/"/g, `""`) + `"`).join(`,`)).join(`\n`);
+      if (window.claude && typeof window.claude.use === `function`) {
+        window.claude.use(`downloads`).then(dl => {
+          if (dl) return dl.save({ filename: CSV_FILE_NAME, data: csv });
+        }).catch(err => console.warn(`CSV save skipped:`, err));
+      }
+    }
+
+    async function initApp() {
+      {
+        try {
+          const raw = localStorage.getItem(`mcq_app_state`);
+          const saved = raw ? JSON.parse(raw) : null;
+          if (saved) {
+            if (Array.isArray(saved.selectedChapters)) appState.selectedChapters = saved.selectedChapters;
+            if (typeof saved.questionCount === `number`) appState.questionCount = saved.questionCount;
+            if (typeof saved.perPage === `number`) appState.perPage = saved.perPage;
+            if (typeof saved.shuffle === `boolean`) appState.shuffle = saved.shuffle;
+            if (saved.mode) appState.mode = saved.mode;
+            if (saved.activeQuiz) appState.activeQuiz = saved.activeQuiz;
+            if (saved.lastCompleted) appState.lastCompleted = saved.lastCompleted;
+          }
+        } catch (err) {
+          console.warn(`Could not restore state:`, err);
+        }
+      }
+
+      const perPageSel = document.getElementById(`perPageSelect`);
+      const shuffleChk = document.getElementById(`shuffleCheckbox`);
+      if (perPageSel) perPageSel.value = String(appState.perPage || 3);
+      if (shuffleChk) shuffleChk.checked = Boolean(appState.shuffle);
+
+      const modeRadio = document.querySelector(`input[name="quizMode"][value="${appState.mode}"]`);
+      if (modeRadio) modeRadio.checked = true;
+      updateModeCards();
+
+      applyThemeLabel();
+      renderChapterGrid();
+      updateResumeBanner();
+      updateLastScoreCard();
+      refreshIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
